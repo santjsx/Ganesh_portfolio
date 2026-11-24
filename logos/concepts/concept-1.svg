@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <g id="icon">
+    <!-- 2px radius proportional to 32px favicon (32/512 = 2/32) -->
+    <rect width="512" height="512" rx="32" ry="32" fill="#000000" />
+    <text x="256" y="322" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="800" font-size="230" fill="#FFFFFF" letter-spacing="-10">SG</text>
+  </g>
+</svg>
