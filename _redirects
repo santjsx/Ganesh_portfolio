@@ -1,0 +1,6 @@
+# Cloudflare Pages Redirects & Rewrites
+
+# Clean Canonical URLs & Legacy Route Redirects
+/index.html       /       301
+/portfolio.html   /       301
+/portfolio        /       301

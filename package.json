@@ -6,7 +6,10 @@
   "scripts": {
     "start": "npx serve .",
     "dev": "npx serve .",
-    "preview": "npx serve ."
+    "preview": "npx serve .",
+    "build": "echo \"Static build ready - no compilation required\"",
+    "deploy": "wrangler pages deploy . --project-name=ganesh-portfolio",
+    "deploy:preview": "wrangler pages deploy . --project-name=ganesh-portfolio --branch=preview"
   },
   "keywords": [
     "portfolio",
@@ -22,6 +25,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/GaneshSeshagiri/Portfolio.git"
+    "url": "https://github.com/santjsx/Ganesh_portfolio.git"
   }
 }

@@ -26,11 +26,21 @@ The project has been refactored from a monolithic file into an **industry-standa
 ```
 .
 ├── index.html                                        # Clean, semantic HTML entry point
-├── package.json                                      # Project metadata & local dev scripts
-├── README.md                                         # Architecture documentation & guides
+├── 404.html                                          # Custom Swiss Bento 404 error fallback
+├── _headers                                          # Cloudflare Pages edge security & cache policies
+├── _redirects                                        # Canonical 301 redirects & route mapping
+├── robots.txt                                        # Search engine crawler directives
+├── sitemap.xml                                       # XML sitemap for SEO discovery
+├── wrangler.toml                                     # Cloudflare Pages project deployment configuration
+├── package.json                                      # Project metadata & deployment scripts
+├── README.md                                         # Architecture documentation & deployment guides
 ├── .gitignore                                        # Standard Git ignore rules
 ├── .editorconfig                                     # Consistent code styling standards
+├── .github/
+│   └── workflows/
+│       └── deploy-cloudflare.yml                     # Automated GitHub Actions to Cloudflare Pages CI/CD
 ├── assets/
+│   ├── favicon.svg                                   # Vector architectural site favicon
 │   ├── css/
 │   │   ├── tokens.css                                # Design tokens, CSS variables & theme colors
 │   │   ├── base.css                                  # Base resets, custom hairline scrollbars & focus rings
@@ -54,7 +64,7 @@ The project has been refactored from a monolithic file into an **industry-standa
 │           ├── case-study.js                         # Full case study reader modal & progress tracking
 │           ├── drawer.js                             # Slide-over navigation drawer controller
 │           └── contact.js                            # Contact sheet modal & message composer
-└── the_developer_s_cut_ganesh_seshagiri_portfolio (1).html # Untouched original backup
+└── logos/                                            # Brand concept marks & SVG iterations
 ```
 
 ---
@@ -142,15 +152,66 @@ In `assets/js/data/portfolio-data.js`, modify `PORTFOLIO_DATA.process`.
 
 ## 🌐 Deployment
 
-### GitHub Pages
-1. Push this repository to GitHub.
-2. In the repository settings, go to **Pages**.
-3. Under **Build and deployment**, set the source branch to `main` (or `master`) and folder to `/ (root)`.
-4. Click **Save**. Your site will be live within seconds!
+### ⚡ Cloudflare Pages (Recommended & Pre-Configured)
 
-### Vercel / Netlify
-- **Vercel**: Import the GitHub repository. It will automatically detect static HTML and deploy with zero configuration.
-- **Netlify**: Drag and drop the folder into Netlify Drop or link the Git repository. Publish directory is `.` (root).
+This portfolio is pre-configured for **Cloudflare Pages** with zero-configuration build settings, production edge caching, security headers, custom 404 routing, and automated deployment.
+
+#### Method 1: Git Integration via Cloudflare Dashboard (Continuous Deployment)
+1. Push your repository to **GitHub** or **GitLab**.
+2. Log into the [Cloudflare Dashboard](https://dash.cloudflare.com/) and navigate to **Compute (Workers & Pages)** > **Create** > **Pages** > **Connect to Git**.
+3. Select your repository (`Portfolio` or `ganesh-portfolio`).
+4. Set the build configuration:
+   - **Project name**: `ganesh-portfolio`
+   - **Production branch**: `main` (or `master`)
+   - **Framework preset**: `None`
+   - **Build command**: Leave blank (or `npm run build`)
+   - **Build output directory**: `.` (or root `/`)
+5. Click **Save and Deploy**. Your site will be deployed worldwide to Cloudflare's global edge network in seconds!
+
+#### Method 2: Deploy from Terminal with Wrangler CLI
+You can deploy directly to Cloudflare Pages right from your machine:
+```bash
+# Authenticate with Cloudflare (first time only)
+npx wrangler login
+
+# Deploy current directory directly to Cloudflare Pages
+npm run deploy
+# or
+npx wrangler pages deploy . --project-name=ganesh-portfolio
+```
+
+For preview deployments on a separate branch URL:
+```bash
+npm run deploy:preview
+```
+
+#### Method 3: Automated CI/CD with GitHub Actions
+A production GitHub Actions workflow is included in `.github/workflows/deploy-cloudflare.yml`. To enable automated deployments on every Git push:
+1. In your GitHub repository, go to **Settings** > **Secrets and variables** > **Actions**.
+2. Add the following repository secrets:
+   - `CLOUDFLARE_API_TOKEN`: Created in Cloudflare Dashboard under **My Profile** > **API Tokens** (using the *Edit Cloudflare Workers* template).
+   - `CLOUDFLARE_ACCOUNT_ID`: Found on your Cloudflare dashboard overview or Workers & Pages URL.
+
+#### Cloudflare Pages Edge Optimizations Included
+- **`_headers`**:
+  - **Asset Caching**: Sets `Cache-Control: public, max-age=31536000, immutable` on all scripts, stylesheets, SVGs, and images so repeat visits load instantly from the edge cache.
+  - **HTML Freshness**: Sets `Cache-Control: public, max-age=0, must-revalidate` for HTML files so updates are immediately visible to visitors without hard refreshing.
+  - **Hardened Security**: Includes `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security`, and restricted `Permissions-Policy`.
+- **`_redirects`**: Automatically handles 301 canonical redirects (e.g. `/index.html` → `/`).
+- **`404.html`**: Fully styled custom 404 page matching the Swiss Bento theme with automatic route diagnostics and instant theme sync.
+- **`wrangler.toml`**: Pre-configured with `pages_build_output_dir = "."` and project name.
+
+---
+
+### Alternative Platforms
+
+#### GitHub Pages
+1. Push this repository to GitHub.
+2. In repository **Settings** > **Pages**, set branch to `main` (or `master`) and directory to `/ (root)`.
+
+#### Vercel / Netlify
+- **Vercel**: Import the repository; automatically detects static HTML.
+- **Netlify**: Drag and drop the folder into Netlify Drop or link the Git repository. Publish directory is `.`.
 
 ---
 
