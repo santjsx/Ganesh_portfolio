@@ -8,8 +8,8 @@
     "dev": "npx serve .",
     "preview": "npx serve .",
     "build": "echo \"Static build ready - no compilation required\"",
-    "deploy": "wrangler pages deploy . --project-name=ganesh-portfolio",
-    "deploy:preview": "wrangler pages deploy . --project-name=ganesh-portfolio --branch=preview"
+    "deploy": "wrangler deploy",
+    "deploy:pages": "wrangler pages deploy ."
   },
   "keywords": [
     "portfolio",
