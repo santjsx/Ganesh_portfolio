@@ -1,0 +1,70 @@
+/* ==========================================================================
+   DESIGN TOKENS (LIGHT-FIRST SWISS BENTO + FULL DARK MODE)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F5F5F6;
+  --bg-surface-hover: #EEEEF0;
+  --bg-elevated: #FFFFFF;
+  --bg-contrast: #111113;
+  --text-contrast: #FFFFFF;
+  --text-contrast-muted: #A1A1AA;
+  --contrast-border: rgba(255, 255, 255, 0.14);
+  --contrast-border-strong: rgba(255, 255, 255, 0.28);
+  --text-primary: #111113;
+  --text-secondary: #62626A;
+  --text-tertiary: #8A8A94;
+  --border-subtle: rgba(17, 17, 19, 0.08);
+  --border-strong: rgba(17, 17, 19, 0.16);
+  --status-green: #16A34A;
+  --brand-accent: #111113;
+  --toggle-track: #ECECEF;
+  --toggle-knob: #111113;
+  --sticky-bg: rgba(255, 255, 255, 0.88);
+  --sticky-shadow: 0 8px 24px -10px rgba(17, 17, 19, 0.12);
+  --stage-dark-bg: #141416;
+  --stage-dark-panel: #1E1E22;
+  --stage-dark-line: rgba(255, 255, 255, 0.14);
+  --stage-light-bg: #E8E9EC;
+  --stage-light-panel: #FFFFFF;
+  --stage-light-card: #F5F5F6;
+  --stage-light-line: rgba(17, 17, 19, 0.12);
+  --scrollbar-thumb: rgba(17, 17, 19, 0.18);
+  --scrollbar-hover: rgba(17, 17, 19, 0.36);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0B0B0D;
+  --bg-surface: #151518;
+  --bg-surface-hover: #1C1C21;
+  --bg-elevated: #1E1E22;
+  --bg-contrast: #F5F5F6;
+  --text-contrast: #111113;
+  --text-contrast-muted: #52525B;
+  --contrast-border: rgba(17, 17, 19, 0.12);
+  --contrast-border-strong: rgba(17, 17, 19, 0.24);
+  --text-primary: #F5F5F6;
+  --text-secondary: #9E9EA8;
+  --text-tertiary: #71717A;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --status-green: #4ADE80;
+  --brand-accent: #F5F5F6;
+  --toggle-track: #24242A;
+  --toggle-knob: #F5F5F6;
+  --sticky-bg: rgba(21, 21, 24, 0.86);
+  --sticky-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+  --stage-dark-bg: #0E0E10;
+  --stage-dark-panel: #19191D;
+  --stage-dark-line: rgba(255, 255, 255, 0.14);
+  --stage-light-bg: #1F1F25;
+  --stage-light-panel: #141418;
+  --stage-light-card: #1E1E24;
+  --stage-light-line: rgba(255, 255, 255, 0.12);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+  --scrollbar-hover: rgba(255, 255, 255, 0.36);
+  color-scheme: dark;
+}

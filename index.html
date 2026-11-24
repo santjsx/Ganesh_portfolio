@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ganesh Seshagiri — Backend Developer</title>
+  <meta name="description" content="Portfolio of Ganesh Seshagiri, a backend developer building REST APIs, authentication systems, and relational PostgreSQL applications with Node.js and Express.js." />
+  <meta property="og:title" content="Ganesh Seshagiri — Backend Developer" />
+  <meta property="og:description" content="Selected backend projects, system architectures, and technical capabilities in Node.js, Express.js, and PostgreSQL." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://ganeshseshagiri.github.io/Portfolio/portfolio.html" />
+
+  <!-- Fonts: Plus Jakarta Sans (Display) & Inter (UI & Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS Engine -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          maxWidth: {
+            shell: '1040px'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            canvas: 'var(--bg-canvas)',
+            surface: 'var(--bg-surface)',
+            elevated: 'var(--bg-elevated)',
+            ink: 'var(--text-primary)',
+            muted: 'var(--text-secondary)',
+            subtle: 'var(--text-tertiary)',
+            line: 'var(--border-subtle)',
+            linestrong: 'var(--border-strong)',
+            status: 'var(--status-green)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lenis Smooth Scroll Library -->
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js" defer></script>
+
+  <!-- Zero-Flash Theme Initialization (Runs before first paint) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gs-norden-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Modular Design System Styles -->
+  <link rel="stylesheet" href="assets/css/main.css" />
+</head>
+
+<body class="bg-canvas text-ink antialiased">
+
+  <!-- Accessible Skip to Content Link -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-ink focus:text-canvas focus:text-sm focus:font-medium">
+    Skip to main content
+  </a>
+
+  <!-- ========================================================================
+       FLOATING COMPACT STICKY BAR (REVEALS AFTER SCROLLING PAST HERO)
+       ======================================================================== -->
+  <header id="sticky-bar" class="sticky-bar px-2 sm:px-2.5 py-1.5 flex items-center gap-1.5 sm:gap-3" aria-label="Floating Navigation">
+    <a href="#opening" data-scroll-to="#opening" class="flex items-center gap-2 pl-2 pr-1 min-h-[36px] text-sm font-display font-semibold tracking-tight text-ink shrink-0">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="3.2" />
+      </svg>
+      <span>Ganesh</span>
+    </a>
+
+    <nav class="hidden sm:flex items-center gap-0.5" aria-label="Sticky Section Links">
+      <a href="#work" data-scroll-to="#work" data-section="work" class="sticky-link px-3 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink">Projects</a>
+      <a href="#capabilities" data-scroll-to="#capabilities" data-section="capabilities" class="sticky-link px-3 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink">Capabilities</a>
+      <a href="#process" data-scroll-to="#process" data-section="process" class="sticky-link px-3 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink">Process</a>
+      <a href="#about" data-scroll-to="#about" data-section="about" class="sticky-link px-3 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink">About</a>
+    </nav>
+
+    <div class="flex items-center gap-1.5 pr-0.5 shrink-0">
+      <button type="button" data-theme-toggle="true" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode">
+        <span class="theme-switch-knob"></span>
+      </button>
+      <button type="button" data-open-menu="true" class="sm:hidden min-h-[34px] px-2.5 rounded-full text-xs font-medium text-ink hover:bg-surface transition-colors">
+        Menu
+      </button>
+      <button type="button" data-open-contact="true" class="min-h-[34px] px-3.5 rounded-full bg-ink text-canvas text-xs font-medium hover:opacity-85 transition-opacity">
+        Contact
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CENTERED MODULAR BENTO SHELL
+       ======================================================================== -->
+  <main id="main-content" class="max-w-shell mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 space-y-3.5 sm:space-y-4">
+
+    <!-- ======================================================================
+         BAND 01 — HERO SURFACE WITH CONCAVE-NOTCHED HEADER CUTOUTS
+         ====================================================================== -->
+    <section id="opening" class="bento-surface relative overflow-visible">
+      <!-- Top Row Holding Left & Right Concave Folder Cutouts -->
+      <div class="flex items-start justify-between">
+
+        <!-- Top-Left Cutout: Brand Mark, Theme Toggle Switch, Static Availability -->
+        <div class="notch-tab-tl flex items-center gap-2 min-[380px]:gap-3 sm:gap-4 pr-3.5 min-[380px]:pr-5 sm:pr-6 pb-2.5 sm:pb-3.5 pt-1 pl-1 shrink-0">
+          <a href="#opening" data-scroll-to="#opening" class="flex items-center gap-1.5 sm:gap-2 text-ink font-display font-semibold text-sm min-[380px]:text-base tracking-tight">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="3.2" />
+            </svg>
+            <span>Ganesh</span>
+          </a>
+
+          <!-- Signature Pill Theme Toggle -->
+          <button type="button" data-theme-toggle="true" class="theme-switch" role="switch" aria-checked="false" aria-label="Switch between light and dark appearance">
+            <span class="theme-switch-knob"></span>
+          </button>
+
+          <!-- Static Status Indicator (Clean Static Bar, Zero Pulsing) -->
+          <span class="inline-flex items-center gap-1.5 text-[11px] min-[380px]:text-xs font-medium text-status whitespace-nowrap">
+            <span class="w-2.5 h-1.5 rounded-full bg-status shrink-0" aria-hidden="true"></span>
+            <span>Available</span>
+          </span>
+
+          <!-- Seamless Concave SVG Fillets -->
+          <svg class="notch-fillet fillet-right-top" viewBox="-1 -1 21 21" aria-hidden="true">
+            <path d="M-1 -1 L20 -1 L20 0 A20 20 0 0 0 0 20 L-1 20 Z" />
+          </svg>
+          <svg class="notch-fillet fillet-left-bottom" viewBox="-1 -1 21 21" aria-hidden="true">
+            <path d="M-1 -1 L20 -1 L20 0 A20 20 0 0 0 0 20 L-1 20 Z" />
+          </svg>
+        </div>
+
+        <!-- Top-Right Cutout: Desktop Quick Links + Menu Trigger -->
+        <div class="notch-tab-tr flex items-center gap-4 sm:gap-6 pl-3.5 min-[380px]:pl-5 sm:pl-6 pb-2.5 sm:pb-3.5 pt-1 pr-1 shrink-0">
+          <nav class="hidden md:flex items-center gap-5" aria-label="Primary Navigation">
+            <a href="#work" data-scroll-to="#work" class="text-sm font-medium text-muted hover:text-ink transition-colors">Projects</a>
+            <a href="#capabilities" data-scroll-to="#capabilities" class="text-sm font-medium text-muted hover:text-ink transition-colors">Skills</a>
+            <a href="#about" data-scroll-to="#about" class="text-sm font-medium text-muted hover:text-ink transition-colors">About</a>
+          </nav>
+
+          <button id="menu-open-btn" type="button" data-open-menu="true" class="min-h-[34px] px-1 text-sm font-medium text-ink hover:opacity-70 transition-opacity" aria-controls="nav-drawer" aria-expanded="false">
+            Menu
+          </button>
+
+          <!-- Seamless Concave SVG Fillets -->
+          <svg class="notch-fillet fillet-left-top" viewBox="-1 -1 21 21" aria-hidden="true">
+            <path d="M-1 -1 L20 -1 L20 0 A20 20 0 0 0 0 20 L-1 20 Z" />
+          </svg>
+          <svg class="notch-fillet fillet-right-bottom" viewBox="-1 -1 21 21" aria-hidden="true">
+            <path d="M-1 -1 L20 -1 L20 0 A20 20 0 0 0 0 20 L-1 20 Z" />
+          </svg>
+        </div>
+
+      </div>
+
+      <!-- Hero Content Body -->
+      <div class="px-6 sm:px-12 lg:px-16 pt-8 sm:pt-12 pb-12 sm:pb-16 lg:pb-20 max-w-[740px]">
+        <!-- Identity Row -->
+        <div class="hero-stagger flex items-center gap-3.5 mb-8 sm:mb-10">
+          <div class="w-12 h-12 rounded-full bg-elevated border border-line flex items-center justify-center font-display font-semibold text-sm tracking-tight text-ink shrink-0" aria-hidden="true">
+            GS
+          </div>
+          <div>
+            <p class="font-display font-semibold text-[0.95rem] text-ink leading-tight">Ganesh Seshagiri</p>
+            <p class="text-sm text-muted leading-snug mt-0.5">Backend Developer</p>
+          </div>
+        </div>
+
+        <!-- Main Headline -->
+        <h1 class="hero-stagger font-display font-medium tracking-[-0.035em] text-ink leading-[1.08]" style="font-size: clamp(2.15rem, 5.4vw, 3.65rem);">
+          Backend systems and APIs, built for clarity and reliability.
+        </h1>
+
+        <!-- Concrete Subcopy -->
+        <p class="hero-stagger mt-5 sm:mt-6 text-base sm:text-[1.0625rem] text-muted leading-[1.68] max-w-[590px]">
+          I build server-side applications with Node.js, Express.js, and PostgreSQL, focusing on structured REST endpoints, JWT authentication, role-based access control, and clean relational schemas.
+        </p>
+
+        <!-- Primary Actions -->
+        <div class="hero-stagger mt-8 sm:mt-9 flex flex-wrap items-center gap-3">
+          <button type="button" data-open-contact="true" class="btn-solid">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 5.5H16.5V14.5H3.5V5.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M4 6L10 10.75L16 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Start a Conversation</span>
+          </button>
+
+          <a href="#work" data-scroll-to="#work" class="btn-soft">
+            View Projects
+          </a>
+
+          <a href="https://github.com/GaneshSeshagiri" target="_blank" rel="noopener noreferrer" class="btn-soft">
+            GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BAND 02 — ARCHITECTURE FOCUS HIGHLIGHT STRIP
+         ====================================================================== -->
+    <section class="highlight-strip bento-surface px-6 sm:px-10 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div class="flex flex-col min-[460px]:flex-row min-[460px]:items-center gap-5 sm:gap-7">
+        <!-- Layered Mini Architecture Cards -->
+        <div class="mini-stack" aria-hidden="true">
+          <div class="mini-card-back p-2 flex flex-col justify-between">
+            <div class="flex gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-white/30"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/20"></span>
+            </div>
+            <div class="space-y-1">
+              <div class="h-1.5 w-10 rounded bg-white/30"></div>
+              <div class="h-1 w-14 rounded bg-white/15"></div>
+            </div>
+          </div>
+          <div class="mini-card-front p-2 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="w-6 h-1.5 rounded bg-ink/70"></span>
+              <span class="w-2 h-1.5 rounded-full bg-status"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="h-5 rounded bg-surface border border-line"></div>
+              <div class="h-5 rounded bg-surface border border-line"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1 max-w-[490px]">
+          <p class="font-display font-medium text-base sm:text-[1.05rem] text-ink leading-snug">
+            Learning backend engineering through complete, inspectable systems.
+          </p>
+          <p class="text-sm text-muted leading-relaxed">
+            Every repository pairs relational PostgreSQL modeling with modular Express middleware and documented endpoint flows.
+          </p>
+        </div>
+      </div>
+
+      <a href="#work" data-scroll-to="#work" class="btn-soft self-start sm:self-center shrink-0">
+        Inspect Case Studies
+      </a>
+    </section>
+
+    <!-- ======================================================================
+         BAND 03 — VERIFIED CORE STACK STRIP
+         ====================================================================== -->
+    <section class="bento-surface px-6 sm:px-10 py-5 sm:py-6" aria-label="Core Technologies">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-4 gap-x-6 items-center">
+        <div class="flex items-center gap-2.5 text-ink/85">
+          <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <polygon points="10,2.5 16.5,6.25 16.5,13.75 10,17.5 3.5,13.75 3.5,6.25" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span class="font-display font-semibold text-sm tracking-tight">Node.js</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-ink/85">
+          <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="3" y="4.5" width="14" height="11" rx="2.5" stroke="currentColor" stroke-width="1.6" />
+            <line x1="6.5" y1="8.5" x2="13.5" y2="8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="6.5" y1="11.5" x2="11" y2="11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span class="font-display font-semibold text-sm tracking-tight">Express.js</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-ink/85">
+          <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <ellipse cx="10" cy="5.5" rx="6" ry="2.5" stroke="currentColor" stroke-width="1.6" />
+            <path d="M4 5.5V14.5C4 15.88 6.69 17 10 17C13.31 17 16 15.88 16 14.5V5.5" stroke="currentColor" stroke-width="1.6" />
+            <path d="M4 10C4 11.38 6.69 12.5 10 12.5C13.31 12.5 16 11.38 16 10" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span class="font-display font-semibold text-sm tracking-tight">PostgreSQL</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-ink/85">
+          <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M7 9V6.5C7 4.84 8.34 3.5 10 3.5C11.66 3.5 13 4.84 13 6.5V9" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span class="font-display font-semibold text-sm tracking-tight">JWT &amp; RBAC</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-ink/85">
+          <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6" />
+            <path d="M7 10.5L9.2 12.5L13.5 7.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="font-display font-semibold text-sm tracking-tight">Postman</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-ink/85">
+          <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="6" cy="5.5" r="2" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="14" cy="14.5" r="2" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="6" cy="14.5" r="2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M6 7.5V12.5M8 6.5C11.5 6.5 14 8.5 14 12.5" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span class="font-display font-semibold text-sm tracking-tight">Git &amp; GitHub</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BAND 04 — SELECTED PROJECTS SHOWCASE
+         ====================================================================== -->
+    <section id="work" class="space-y-3.5 sm:space-y-4" aria-labelledby="work-heading">
+      <div class="bento-surface px-6 sm:px-10 py-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 id="work-heading" class="font-display font-medium text-2xl sm:text-[1.75rem] tracking-[-0.025em] text-ink">
+            Selected Projects
+          </h2>
+          <p class="text-sm text-muted mt-1">
+            Backend applications built to practice authentication, relational data modeling, and API design.
+          </p>
+        </div>
+        <a href="https://github.com/GaneshSeshagiri" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-ink hover:opacity-70 transition-opacity shrink-0">
+          All Repositories
+        </a>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
+        <!-- Rendered dynamically by assets/js/modules/projects.js -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BAND 05 — SECTION TRANSITION BAR (CAPABILITIES)
+         ====================================================================== -->
+    <div id="capabilities" class="bento-surface px-6 py-4 flex items-center justify-between">
+      <h2 class="font-display font-medium text-base sm:text-lg tracking-[-0.02em] text-ink">
+        Technical Capabilities
+      </h2>
+      <span class="text-xs font-medium text-muted">Backend Craft &amp; Tooling</span>
+    </div>
+
+    <!-- ======================================================================
+         BAND 06 — CAPABILITIES (2x2 GRID WITH SIGNATURE CONCAVE TABS)
+         ====================================================================== -->
+    <section id="capabilities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4" aria-label="Technical Capabilities">
+      <!-- Rendered dynamically by assets/js/modules/capabilities.js -->
+    </section>
+
+    <!-- ======================================================================
+         BAND 07 — ENGINEERING PROCESS & ABOUT (SPLIT BENTO)
+         ====================================================================== -->
+    <section id="process" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 items-start">
+      <!-- Process Accordion -->
+      <div class="lg:col-span-7 bento-surface p-6 sm:p-9">
+        <div class="pb-5 border-b border-line">
+          <h2 class="font-display font-medium text-xl sm:text-2xl tracking-[-0.025em] text-ink">
+            Engineering Workflow
+          </h2>
+          <p class="text-sm text-muted mt-1.5">
+            How I take a backend feature from schema draft to verified endpoint behavior.
+          </p>
+        </div>
+
+        <div id="process-accordion" class="divide-y divide-line">
+          <!-- Rendered dynamically by assets/js/modules/process.js -->
+        </div>
+      </div>
+
+      <!-- About Card -->
+      <article id="about" class="lg:col-span-5 bento-surface p-6 sm:p-9 flex flex-col justify-between gap-7">
+        <div class="space-y-4">
+          <h2 class="font-display font-medium text-xl sm:text-2xl tracking-[-0.025em] text-ink">
+            About Ganesh
+          </h2>
+          <p class="text-sm sm:text-[0.95rem] text-muted leading-[1.72]">
+            I am an aspiring backend developer focused on learning how server-side software works beneath the interface. Instead of relying on boilerplate generators, I design database tables, write Express routes and middleware by hand, and verify edge cases directly through Postman.
+          </p>
+          <p class="text-sm sm:text-[0.95rem] text-muted leading-[1.72]">
+            My goal is straightforward: write readable backend code, understand why queries or permission checks fail, and refine each system until its behavior is predictable.
+          </p>
+        </div>
+
+        <div class="pt-5 border-t border-line space-y-3">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-muted">Primary Focus</span>
+            <span class="font-medium text-ink">Node.js, Express, PostgreSQL</span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-muted">Current Status</span>
+            <span class="inline-flex items-center gap-1.5 font-medium text-status">
+              <span class="w-2 h-1.5 rounded-full bg-status" aria-hidden="true"></span>
+              <span>Open to Roles &amp; Internships</span>
+            </span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         BAND 08 — CONTACT & CLOSING FOOTER SURFACE
+         ====================================================================== -->
+    <section id="contact" class="rounded-[26px] p-7 sm:p-12 lg:p-14 transition-colors" style="background-color: var(--bg-contrast); color: var(--text-contrast);">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b" style="border-color: var(--contrast-border);">
+        <div class="max-w-[520px] space-y-3">
+          <h2 class="font-display font-medium tracking-[-0.03em] leading-[1.12]" style="font-size: clamp(1.9rem, 4.2vw, 3rem);">
+            Open to backend roles, internships, and technical collaborations.
+          </h2>
+          <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-contrast-muted);">
+            If your team is looking for a backend developer working with Node.js, Express.js, and PostgreSQL, I would be glad to talk.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" data-open-contact="true" class="min-h-[46px] px-6 rounded-xl text-sm font-medium transition-opacity hover:opacity-90 active:scale-[0.98]" style="background-color: var(--text-contrast); color: var(--bg-contrast);">
+            Start a Conversation
+          </button>
+          <a href="https://github.com/GaneshSeshagiri" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 inline-flex items-center rounded-xl text-sm font-medium border transition-opacity hover:opacity-80" style="border-color: var(--contrast-border-strong); color: var(--text-contrast);">
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/sganesh15" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 inline-flex items-center rounded-xl text-sm font-medium border transition-opacity hover:opacity-80" style="border-color: var(--contrast-border-strong); color: var(--text-contrast);">
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <footer class="pt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm" style="color: var(--text-contrast-muted);">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="none" style="color: var(--text-contrast);" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="3.2" />
+          </svg>
+          <span class="font-medium" style="color: var(--text-contrast);">Ganesh Seshagiri</span>
+          <span>Backend Developer</span>
+        </div>
+
+        <a href="#opening" data-scroll-to="#opening" class="hover:opacity-80 transition-opacity" style="color: var(--text-contrast);">
+          Back to Top
+        </a>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       SLIDE-OVER NAVIGATION MENU DRAWER (DESKTOP & MOBILE)
+       ======================================================================== -->
+  <div id="nav-drawer" data-lenis-prevent class="overlay-sheet fixed inset-0 z-[80] bg-black/45 backdrop-blur-[2px] flex justify-end p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="Navigation Menu" aria-hidden="true">
+    <div class="drawer-panel w-full max-w-sm bg-canvas rounded-[24px] p-6 sm:p-7 flex flex-col justify-between h-full overflow-y-auto border border-line">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-line">
+          <span class="font-display font-semibold text-base text-ink">Navigation</span>
+          <button id="menu-close-btn" type="button" class="min-h-[40px] px-3.5 rounded-xl bg-surface text-sm font-medium text-ink hover:opacity-80 transition-opacity">
+            Close
+          </button>
+        </div>
+
+        <nav class="py-6 flex flex-col gap-1.5" aria-label="Drawer Navigation Links">
+          <a href="#opening" data-scroll-to="#opening" class="drawer-link px-3.5 py-3 rounded-xl font-display font-medium text-lg text-ink hover:bg-surface transition-colors">Overview</a>
+          <a href="#work" data-scroll-to="#work" class="drawer-link px-3.5 py-3 rounded-xl font-display font-medium text-lg text-ink hover:bg-surface transition-colors">Selected Projects</a>
+          <a href="#capabilities" data-scroll-to="#capabilities" class="drawer-link px-3.5 py-3 rounded-xl font-display font-medium text-lg text-ink hover:bg-surface transition-colors">Capabilities</a>
+          <a href="#process" data-scroll-to="#process" class="drawer-link px-3.5 py-3 rounded-xl font-display font-medium text-lg text-ink hover:bg-surface transition-colors">Workflow</a>
+          <a href="#about" data-scroll-to="#about" class="drawer-link px-3.5 py-3 rounded-xl font-display font-medium text-lg text-ink hover:bg-surface transition-colors">About</a>
+          <a href="#contact" data-scroll-to="#contact" class="drawer-link px-3.5 py-3 rounded-xl font-display font-medium text-lg text-ink hover:bg-surface transition-colors">Contact</a>
+        </nav>
+      </div>
+
+      <div class="pt-5 border-t border-line space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-muted">Appearance</span>
+          <button type="button" data-theme-toggle="true" class="theme-switch" role="switch" aria-checked="false" aria-label="Switch theme">
+            <span class="theme-switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <a href="https://github.com/GaneshSeshagiri" target="_blank" rel="noopener noreferrer" class="btn-soft flex-1">GitHub</a>
+          <a href="https://www.linkedin.com/in/sganesh15" target="_blank" rel="noopener noreferrer" class="btn-soft flex-1">LinkedIn</a>
+        </div>
+
+        <button type="button" data-open-contact="true" class="btn-solid w-full">
+          Start a Conversation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       PROJECT CASE STUDY READER MODAL
+       ======================================================================== -->
+  <div id="case-study-modal" data-lenis-prevent class="overlay-sheet fixed inset-0 z-[90] bg-canvas overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cs-modal-title" aria-hidden="true">
+    <div class="sticky top-0 z-20 bg-canvas/95 backdrop-blur-md border-b border-line">
+      <div class="max-w-shell mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <button id="cs-close-btn" type="button" class="min-h-[40px] px-3.5 rounded-xl bg-surface text-sm font-medium text-ink hover:opacity-80 transition-opacity">
+          Close
+        </button>
+
+        <span id="cs-topbar-label" class="hidden sm:inline text-sm font-medium text-muted truncate">
+          Case Study
+        </span>
+
+        <a id="cs-topbar-repo" href="https://github.com/GaneshSeshagiri" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-3.5 inline-flex items-center rounded-xl border border-line text-sm font-medium text-ink hover:border-linestrong transition-colors">
+          Source Code
+        </a>
+      </div>
+      <div class="case-progress-track" aria-hidden="true">
+        <div id="cs-progress-fill" class="case-progress-fill"></div>
+      </div>
+    </div>
+
+    <article id="cs-body" class="reader-panel max-w-[880px] mx-auto px-4 sm:px-8 py-10 sm:py-16">
+      <!-- Rendered dynamically by assets/js/modules/case-study.js -->
+    </article>
+  </div>
+
+  <!-- ========================================================================
+       CONTACT DIALOG SHEET
+       ======================================================================== -->
+  <div id="contact-modal" data-lenis-prevent class="overlay-sheet fixed inset-0 z-[95] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" aria-hidden="true">
+    <div class="dialog-panel w-full max-w-lg bg-canvas rounded-[24px] border border-line p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-line mb-5">
+        <div>
+          <h2 id="contact-modal-title" class="font-display font-semibold text-xl text-ink">Start a Conversation</h2>
+          <p class="text-sm text-muted mt-1">Reach out directly or copy a quick introductory message.</p>
+        </div>
+        <button id="contact-close-btn" type="button" class="min-h-[38px] px-3 rounded-xl bg-surface text-sm font-medium text-ink hover:opacity-80 transition-opacity shrink-0">
+          Close
+        </button>
+      </div>
+
+      <!-- Verified Contact Links & Email Slot -->
+      <div id="contact-email-slot" class="mb-5">
+        <!-- Rendered dynamically by assets/js/modules/contact.js -->
+      </div>
+
+      <!-- Quick Note Composer (Copies Cleanly to Clipboard) -->
+      <form id="quick-note-form" class="space-y-4">
+        <div>
+          <label for="note-sender" class="block text-xs font-medium text-muted mb-1.5">Your Name</label>
+          <input id="note-sender" type="text" placeholder="Jane Doe" class="w-full min-h-[44px] px-3.5 rounded-xl bg-surface border border-line text-sm text-ink placeholder:text-subtle focus:border-linestrong focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="note-message" class="block text-xs font-medium text-muted mb-1.5">Message</label>
+          <textarea id="note-message" rows="4" placeholder="Hi Ganesh, I reviewed your backend projects and would like to connect about an opportunity." class="w-full p-3.5 rounded-xl bg-surface border border-line text-sm text-ink placeholder:text-subtle focus:border-linestrong focus:outline-none resize-y"></textarea>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-3">
+          <button id="note-submit-btn" type="submit" class="btn-solid">
+            Copy Message
+          </button>
+          <span class="text-xs text-subtle">Copies formatted text to clipboard</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Feedback Bar -->
+  <div id="toast-bar" class="toast-bar" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPTS (MODULAR ARCHITECTURE)
+       ======================================================================== -->
+  <script src="assets/js/data/portfolio-data.js"></script>
+  <script src="assets/js/modules/utils.js"></script>
+  <script src="assets/js/modules/toast.js"></script>
+  <script src="assets/js/modules/diagrams.js"></script>
+  <script src="assets/js/modules/theme.js"></script>
+  <script src="assets/js/modules/navigation.js"></script>
+  <script src="assets/js/modules/projects.js"></script>
+  <script src="assets/js/modules/capabilities.js"></script>
+  <script src="assets/js/modules/process.js"></script>
+  <script src="assets/js/modules/case-study.js"></script>
+  <script src="assets/js/modules/drawer.js"></script>
+  <script src="assets/js/modules/contact.js"></script>
+  <script src="assets/js/app.js"></script>
+
+</body>
+</html>

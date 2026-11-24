@@ -1,0 +1,27 @@
+{
+  "name": "ganesh-portfolio",
+  "version": "1.0.0",
+  "description": "Production-grade, modular backend developer portfolio for Ganesh Seshagiri featuring a Swiss Bento layout, full light/dark theme support, and interactive architectural case studies.",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve .",
+    "preview": "npx serve ."
+  },
+  "keywords": [
+    "portfolio",
+    "backend-developer",
+    "nodejs",
+    "express",
+    "postgresql",
+    "bento-ui",
+    "clean-architecture",
+    "modular-javascript"
+  ],
+  "author": "Ganesh Seshagiri",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GaneshSeshagiri/Portfolio.git"
+  }
+}
