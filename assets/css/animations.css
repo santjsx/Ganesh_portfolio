@@ -30,17 +30,46 @@
   animation-delay: 165ms;
 }
 
+/* Subtle Breathing Pulse for Available Status Indicator */
+@keyframes statusBreathe {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.60;
+    transform: scale(0.92);
+  }
+}
+
+.status-dot-pulse {
+  animation: statusBreathe 2.6s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
-  .hero-stagger {
+  .hero-stagger,
+  .status-dot-pulse {
     animation: none !important;
   }
 
+  .theme-switch,
   .theme-switch-knob,
   .sticky-bar,
+  .sticky-link,
   .project-stage svg,
+  .project-card,
+  .capability-card,
+  .highlight-strip,
+  .stack-badge,
+  .stack-badge svg,
+  .btn-solid,
+  .btn-soft,
   .process-body,
   .process-inner,
+  .process-plus,
   .mini-card-front,
   .mini-card-back,
   .overlay-sheet,
@@ -49,5 +78,6 @@
   .reader-panel,
   .toast-bar {
     transition: none !important;
+    transform: none !important;
   }
 }

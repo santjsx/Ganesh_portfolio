@@ -13,7 +13,7 @@
     grid.innerHTML = data.capabilities
       .map(
         (cap) => `
-        <article class="bento-surface relative flex flex-col justify-between">
+        <article class="capability-card bento-surface relative flex flex-col justify-between">
           <!-- Signature Top-Left Concave Tab Cutout -->
           <div class="flex items-start">
             <div class="notch-tab-tl pr-5 pb-3 pt-1 pl-1">

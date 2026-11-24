@@ -1,6 +1,6 @@
 /**
  * NAVIGATION & SCROLL MODULE
- * Handles Lenis smooth scroll, floating compact sticky header bar, scroll spy, and smooth anchors.
+ * Handles buttery Lenis smooth scroll, floating compact sticky header bar, scroll spy, and smooth anchors.
  */
 (function (root) {
   'use strict';
@@ -13,7 +13,7 @@
     const lenis = utils ? utils.getLenis() : null;
 
     if (lenis && !reducedMotion) {
-      lenis.scrollTo(target, { offset: -74, duration: 1.0 });
+      lenis.scrollTo(target, { offset: -74, duration: 1.1 });
     } else {
       const top = target.getBoundingClientRect().top + window.scrollY - 74;
       window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -40,10 +40,11 @@
 
     try {
       const lenis = new window.Lenis({
-        lerp: 0.09,
-        wheelMultiplier: 0.92,
+        lerp: 0.082,
+        wheelMultiplier: 0.95,
         smoothWheel: true,
-        touchMultiplier: 1.25
+        touchMultiplier: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
       });
 
       if (utils) {

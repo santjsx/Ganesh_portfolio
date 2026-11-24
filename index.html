@@ -127,9 +127,9 @@
             <span class="theme-switch-knob"></span>
           </button>
 
-          <!-- Static Status Indicator (Clean Static Bar, Zero Pulsing) -->
+          <!-- Status Indicator with Living Micro-Pulse -->
           <span class="inline-flex items-center gap-1.5 text-[11px] min-[380px]:text-xs font-medium text-status whitespace-nowrap">
-            <span class="w-2.5 h-1.5 rounded-full bg-status shrink-0" aria-hidden="true"></span>
+            <span class="w-2.5 h-1.5 rounded-full bg-status shrink-0 status-dot-pulse" aria-hidden="true"></span>
             <span>Available</span>
           </span>
 
@@ -258,14 +258,14 @@
          ====================================================================== -->
     <section class="bento-surface px-6 sm:px-10 py-5 sm:py-6" aria-label="Core Technologies">
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-4 gap-x-6 items-center">
-        <div class="flex items-center gap-2.5 text-ink/85">
+        <div class="flex items-center gap-2.5 text-ink/85 stack-badge cursor-default">
           <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <polygon points="10,2.5 16.5,6.25 16.5,13.75 10,17.5 3.5,13.75 3.5,6.25" stroke="currentColor" stroke-width="1.6" />
           </svg>
           <span class="font-display font-semibold text-sm tracking-tight">Node.js</span>
         </div>
 
-        <div class="flex items-center gap-2.5 text-ink/85">
+        <div class="flex items-center gap-2.5 text-ink/85 stack-badge cursor-default">
           <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <rect x="3" y="4.5" width="14" height="11" rx="2.5" stroke="currentColor" stroke-width="1.6" />
             <line x1="6.5" y1="8.5" x2="13.5" y2="8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
@@ -274,7 +274,7 @@
           <span class="font-display font-semibold text-sm tracking-tight">Express.js</span>
         </div>
 
-        <div class="flex items-center gap-2.5 text-ink/85">
+        <div class="flex items-center gap-2.5 text-ink/85 stack-badge cursor-default">
           <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <ellipse cx="10" cy="5.5" rx="6" ry="2.5" stroke="currentColor" stroke-width="1.6" />
             <path d="M4 5.5V14.5C4 15.88 6.69 17 10 17C13.31 17 16 15.88 16 14.5V5.5" stroke="currentColor" stroke-width="1.6" />
@@ -283,7 +283,7 @@
           <span class="font-display font-semibold text-sm tracking-tight">PostgreSQL</span>
         </div>
 
-        <div class="flex items-center gap-2.5 text-ink/85">
+        <div class="flex items-center gap-2.5 text-ink/85 stack-badge cursor-default">
           <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.6" />
             <path d="M7 9V6.5C7 4.84 8.34 3.5 10 3.5C11.66 3.5 13 4.84 13 6.5V9" stroke="currentColor" stroke-width="1.6" />
@@ -291,7 +291,7 @@
           <span class="font-display font-semibold text-sm tracking-tight">JWT &amp; RBAC</span>
         </div>
 
-        <div class="flex items-center gap-2.5 text-ink/85">
+        <div class="flex items-center gap-2.5 text-ink/85 stack-badge cursor-default">
           <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6" />
             <path d="M7 10.5L9.2 12.5L13.5 7.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -299,7 +299,7 @@
           <span class="font-display font-semibold text-sm tracking-tight">Postman</span>
         </div>
 
-        <div class="flex items-center gap-2.5 text-ink/85">
+        <div class="flex items-center gap-2.5 text-ink/85 stack-badge cursor-default">
           <svg class="w-4 h-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="6" cy="5.5" r="2" stroke="currentColor" stroke-width="1.6" />
             <circle cx="14" cy="14.5" r="2" stroke="currentColor" stroke-width="1.6" />
@@ -393,7 +393,7 @@
           <div class="flex items-center justify-between text-sm">
             <span class="text-muted">Current Status</span>
             <span class="inline-flex items-center gap-1.5 font-medium text-status">
-              <span class="w-2 h-1.5 rounded-full bg-status" aria-hidden="true"></span>
+              <span class="w-2 h-1.5 rounded-full bg-status shrink-0 status-dot-pulse" aria-hidden="true"></span>
               <span>Open to Roles &amp; Internships</span>
             </span>
           </div>

@@ -39,6 +39,10 @@
           copyEmailBtn.addEventListener('click', () => {
             if (utils && utils.copyReliable(addr)) {
               if (toast) toast.showToast('Email address copied');
+              copyEmailBtn.textContent = 'Copied';
+              copyEmailBtn.style.transform = 'scale(0.97)';
+              setTimeout(() => { copyEmailBtn.style.transform = ''; }, 140);
+              setTimeout(() => { copyEmailBtn.textContent = 'Copy Email'; }, 1800);
             }
           });
         }
