@@ -1,230 +1,145 @@
-# Ganesh Seshagiri — Backend Developer Portfolio
+<div align="center">
 
-A production-grade, highly modular, accessible portfolio showcasing server-side systems, REST APIs, authentication flows, and relational PostgreSQL database architectures built with Node.js and Express.js.
+<h1>Ganesh Seshagiri</h1>
 
-Built following **Swiss Bento design principles**, **clean modular code organization**, and **WCAG 2.2 AA accessibility standards**.
+<p><strong>Backend Developer Portfolio</strong></p>
 
----
+<p>A compact personal portfolio inspired by iOS, macOS, and Apple's Human Interface Guidelines.</p>
 
-## 🌟 Key Features
+<p><a href="https://ganeshseshagiri.pages.dev/">Live Website</a></p>
 
-- **Swiss Bento Modular Layout**: Clean, structured bento surfaces featuring signature concave-notched tab fillets and high-contrast typography.
-- **Light & Dark Mode (Zero-Flash)**: Default clean white appearance with an instant, persistent dark mode toggle (`localStorage` caching with anti-flash `<head>` script).
-- **Interactive Architectural Schematics**: Bespoke vector SVG diagrams illustrating request lifecycles, JWT/RBAC middleware guards, PostgreSQL query execution, and redirect flows.
-- **Deep-Dive Case Study Reader**: In-page modal with scroll reading progress indicator, URL hash deep linking (`#case-finance-backend`, `#case-url-shortener`), and responsive navigation.
-- **Floating Compact Navigation**: Smart top bar revealing smoothly after scrolling past the hero with dynamic scroll spy active-state highlighting.
-- **Accessible Slide-Over Drawer**: Responsive navigation menu with complete keyboard focus trapping (`Tab` / `Shift+Tab`) and hierarchical `Escape` key management.
-- **Direct Contact & Clipboard Composer**: Modal dialogue supporting verified profile links, direct email actions, and an accessible message generator that copies formatted notes to the clipboard.
-- **Smooth Inertial Scrolling**: Integrated with Lenis with automatic pausing when modals open and full graceful degradation when `prefers-reduced-motion` is active.
+</div>
 
----
+## Preview
 
-## 📁 Modular Project Structure
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/light.webp" alt="Home screen in light appearance showing the collapsed Dynamic Island pill, profile card, featured project, and footer dock" />
+      <br />
+      <sub>Light appearance</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/dark.webp" alt="Home screen in dark appearance with keyline-outlined Dynamic Island and dark translucent dock" />
+      <br />
+      <sub>Dark appearance</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/dynamic-island.webp" alt="Expanded Dynamic Island displaying profile avatar, navigation routes, appearance segmented control, and email copy button" />
+      <br />
+      <sub>Expanded Dynamic Island</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/mobile.webp" alt="Mobile layout at 390px viewport showing responsive spacing and the centered Dynamic Island" width="220" />
+      <br />
+      <sub>Mobile layout</sub>
+    </td>
+  </tr>
+</table>
 
-The project has been refactored from a monolithic file into an **industry-standard modular architecture**:
+## Overview
 
-```
-.
-├── index.html                                        # Clean, semantic HTML entry point
-├── 404.html                                          # Custom Swiss Bento 404 error fallback
-├── _headers                                          # Cloudflare Pages edge security & cache policies
-├── _redirects                                        # Canonical 301 redirects & route mapping
-├── robots.txt                                        # Search engine crawler directives
-├── sitemap.xml                                       # XML sitemap for SEO discovery
-├── wrangler.toml                                     # Cloudflare Pages project deployment configuration
-├── package.json                                      # Project metadata & deployment scripts
-├── README.md                                         # Architecture documentation & deployment guides
-├── .gitignore                                        # Standard Git ignore rules
-├── .editorconfig                                     # Consistent code styling standards
-├── .github/
-│   └── workflows/
-│       └── deploy-cloudflare.yml                     # Automated GitHub Actions to Cloudflare Pages CI/CD
-├── assets/
-│   ├── favicon.svg                                   # Vector architectural site favicon
-│   ├── css/
-│   │   ├── tokens.css                                # Design tokens, CSS variables & theme colors
-│   │   ├── base.css                                  # Base resets, custom hairline scrollbars & focus rings
-│   │   ├── components.css                            # Bento surfaces, concave tab fillets, buttons, cards
-│   │   ├── overlays.css                              # Sticky header, drawer, reader modal, dialogs, toast
-│   │   ├── animations.css                            # Keyframes, hero settle animations, reduced motion
-│   │   └── main.css                                  # Master CSS entry point importing modular stylesheets
-│   └── js/
-│       ├── app.js                                    # Application bootstrap & lifecycle orchestrator
-│       ├── data/
-│       │   └── portfolio-data.js                     # Centralized content store (projects, skills, process)
-│       └── modules/
-│           ├── utils.js                              # Focus trapping, scroll locking, clipboard helper
-│           ├── toast.js                              # Lightweight toast notification bar
-│           ├── diagrams.js                           # Bespoke architectural vector schematics
-│           ├── theme.js                              # Light/dark mode manager & persistence
-│           ├── navigation.js                         # Sticky header, scroll spy, smooth scrolling
-│           ├── projects.js                           # Project cards rendering engine
-│           ├── capabilities.js                       # Technical capabilities 2x2 grid renderer
-│           ├── process.js                            # Engineering workflow accordion controller
-│           ├── case-study.js                         # Full case study reader modal & progress tracking
-│           ├── drawer.js                             # Slide-over navigation drawer controller
-│           └── contact.js                            # Contact sheet modal & message composer
-└── logos/                                            # Brand concept marks & SVG iterations
-```
+A compact, responsive developer portfolio built around an interactive Dynamic Island. The interface draws inspiration from native Apple applications, combining concise backend engineering content, translucent surfaces, spring-driven interactions, and centralized navigation inside a single-column layout.
 
----
+## Features
 
-## 🚀 Getting Started
+- **Dynamic Island** — Centralized navigation, project-contextual actions, clipboard feedback notifications, and appearance controls powered by IslandCN.
+- **Adaptive Appearance** — Light, Dark, and System themes resolved prior to first paint with persistent `localStorage` state and cross-tab sync.
+- **Apple-Inspired Materials** — Custom CSS design tokens, frosted backdrop surfaces, grouped lists, and system-first typography paired with `Inter`.
+- **Responsive Layout** — Fixed `540px` readable measure on desktop scaling cleanly to narrow mobile viewports with safe-area inset support.
+- **Fluid Motion & Scrolling** — Interruptible spring physics with continuous corner geometry, GPU-composited shadow and hit-target updates, desktop smooth scrolling via Lenis (preserving native touch scroll on mobile), and CSS route transitions.
+- **Footer Dock** — Compact translucent utility dock featuring GitHub, LinkedIn, Email, and context-aware scroll-to-top actions with desktop proximity magnification.
+- **Accessibility** — Keyboard navigation, `Escape` and outside-press dismissal, focus restoration, ARIA live announcements, skip-to-content navigation, and `prefers-reduced-motion` support alongside a fallback bar inside `IslandErrorBoundary`.
 
-### Option 1: Direct File Access (Zero Setup Required)
-Simply double-click `index.html` in your file manager or browser. The modular architecture is engineered to work out of the box with zero compilation or setup steps.
+## Technology Stack
 
-### Option 2: Local Development Server
-To run with a live local server:
+Portfolio frontend dependencies from `package.json`, distinct from Ganesh's backend engineering stack showcased inside the application:
+
+| Technology | Purpose |
+| --- | --- |
+| React (`^19.3.1`) | Component rendering and UI architecture |
+| TypeScript (`^6.0.3`) | Static type safety across routes, data, and UI |
+| Vite (`^8.4.0`) | Development server and production bundling |
+| [IslandCN](https://islandcn.dev) | Dynamic Island spring engine, geometry, and activity state |
+| Tailwind CSS (`^4.3.5`) | Utility layout styling and responsive rules |
+| Lenis (`^1.3.29`) | Desktop wheel smooth scrolling |
+| React Router (`^7.18.7`) | Client-side routing and legacy hash redirects |
+| Lucide (`lucide-react`) | Monochrome vector interface iconography |
+
+## Application Screens
+
+Navigation across all screens is handled directly from the Dynamic Island (with inline action links on page cards and legacy `#case-*` / `/work` redirects):
+
+- **Home (`/`)** — Developer introduction, availability status, core technology strip, and featured project overview.
+- **Projects (`/projects`)** — Backend systems overview connecting to technical breakdowns.
+- **Project Details (`/projects/:slug`)** — Dedicated view (for example `/projects/hookrelay-lite`) with an SVG request-flow architecture diagram, implementation notes, API endpoint table, and repository link.
+- **Skills (`/skills`)** — Grouped overview of backend development, PostgreSQL modeling, authentication, and tooling.
+- **About (`/about`)** — Engineering focus, workflow, and background summary.
+- **Contact (`/contact`)** — Direct email actions with clipboard copy fallback, GitHub, and LinkedIn links.
+
+## Featured Backend Project
+
+### HookRelay Lite
+
+Asynchronous webhook delivery service built with Node.js, TypeScript, Express, PostgreSQL (Prisma), and Redis (BullMQ) for durable event ingestion, HMAC-SHA256 signed delivery, DNS-resolved SSRF protection, exponential-backoff retries, and manual replay.
+
+Source repository: [github.com/Ganesh-Seshagiri/hookrelay-lite](https://github.com/Ganesh-Seshagiri/hookrelay-lite)
+
+## Local Development
+
+The CI workflow targets Node.js 22.
 
 ```bash
-# Using npm
-npm start
-# or
+git clone https://github.com/santjsx/Ganesh_portfolio.git
+cd Ganesh_portfolio
+npm install
 npm run dev
 ```
 
-Alternatively, use any static web server:
-```bash
-# Python 3
-python -m http.server 8000
+No environment variables are required to run or build the application locally.
 
-# Node / npx
-npx serve .
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check (`tsc -b`) and build production assets to `dist/` |
+| `npm run preview` | Serve the production `dist/` build locally |
+| `npm run typecheck` | Run TypeScript project reference checks |
+| `npm run lint` | Run ESLint across the repository |
+| `npm test` | Run the Vitest test suite (`jsdom` + Testing Library) |
+| `npm run deploy` | Build and deploy via Wrangler (`wrangler.toml`) |
+| `npm run deploy:pages` | Build and deploy `dist/` to Cloudflare Pages |
+
+## Project Structure
+
+```text
+├── docs/screenshots/      # Preview captures for documentation
+├── public/                # Static entry assets, SPA redirects, security headers, and sitemap
+├── index.html             # Document entry with pre-paint theme resolution script
+├── wrangler.toml          # Cloudflare deployment configuration
+└── src/
+    ├── app/               # Root shell, context providers, and route table
+    ├── assets/            # Portrait photography assets
+    ├── components/        # Footer dock, Dynamic Island controls, profile, and project views
+    ├── data/              # Static profile, links, and backend project data
+    ├── features/          # Appearance state and toast feedback context
+    ├── hooks/             # Clipboard, Lenis smooth scroll, and reduced-motion hooks
+    ├── lib/island/        # IslandCN spring physics, continuous-corner geometry, and surface renderer
+    ├── pages/             # Route-level screen components
+    ├── styles/            # Design tokens, light/dark themes, materials, and motion rules
+    └── test/              # Vitest environment setup and integration tests
 ```
 
-Visit `http://localhost:3000` (or `http://localhost:8000`) in your browser.
+## Design and Credits
 
----
+- Inspired by [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines) — independently developed and not affiliated with or endorsed by Apple Inc.
+- [IslandCN](https://islandcn.dev) for the Dynamic Island spring engine and activity architecture
+- [Lenis](https://lenis.darkroom.engineering) for smooth desktop scroll physics
+- [Lucide](https://lucide.dev) and [React](https://react.dev)
 
-## 🛠️ Customization Guide
+## Contact
 
-All project content is cleanly separated into the **Data Layer** in `assets/js/data/portfolio-data.js`. You never need to edit HTML strings to update your portfolio content!
-
-### 1. Adding or Editing Projects
-Open `assets/js/data/portfolio-data.js` and locate `PORTFOLIO_DATA.projects`:
-```javascript
-{
-  id: 'my-new-project',
-  title: 'Service Name',
-  subtitle: 'Brief description of what the project does.',
-  repoUrl: 'https://github.com/GaneshSeshagiri/my-new-project',
-  stageTheme: 'dark', // 'dark' or 'light'
-  stack: ['Node.js', 'Express.js', 'PostgreSQL', 'Redis'],
-  highlights: [
-    'Key architecture highlight 1',
-    'Key architecture highlight 2'
-  ],
-  caseStudy: {
-    premise: 'Why this project was built...',
-    architecture: 'How data and requests flow through the service...',
-    endpoints: [
-      { method: 'GET', route: '/api/v1/resource', detail: 'Endpoint explanation...' }
-    ],
-    decisions: [
-      'Engineering decision made and reason...'
-    ],
-    lessons: [
-      'Challenge faced and solution found...'
-    ]
-  }
-}
-```
-
-### 2. Updating Contact Information
-In `assets/js/data/portfolio-data.js`:
-```javascript
-contact: {
-  // Add your email address to enable direct mailto: links and buttons:
-  verifiedEmail: 'your.email@example.com',
-  github: 'https://github.com/GaneshSeshagiri',
-  linkedin: 'https://www.linkedin.com/in/sganesh15'
-}
-```
-
-### 3. Modifying Skills / Technical Capabilities
-In `assets/js/data/portfolio-data.js`, modify `PORTFOLIO_DATA.capabilities`.
-
-### 4. Updating Engineering Workflow
-In `assets/js/data/portfolio-data.js`, modify `PORTFOLIO_DATA.process`.
-
----
-
-## 🌐 Deployment
-
-### ⚡ Cloudflare Pages (Recommended & Pre-Configured)
-
-This portfolio is pre-configured for **Cloudflare Pages** with zero-configuration build settings, production edge caching, security headers, custom 404 routing, and automated deployment.
-
-#### Method 1: Git Integration via Cloudflare Dashboard (Continuous Deployment)
-1. Push your repository to **GitHub** or **GitLab**.
-2. Log into the [Cloudflare Dashboard](https://dash.cloudflare.com/) and navigate to **Compute (Workers & Pages)** > **Create** > **Pages** > **Connect to Git**.
-3. Select your repository (`Portfolio` or `ganesh-portfolio`).
-4. Set the build configuration:
-   - **Project name**: `ganesh-portfolio`
-   - **Production branch**: `main` (or `master`)
-   - **Framework preset**: `None`
-   - **Build command**: Leave blank (or `npm run build`)
-   - **Build output directory**: `.` (or root `/`)
-5. Click **Save and Deploy**. Your site will be deployed worldwide to Cloudflare's global edge network in seconds!
-
-#### Method 2: Deploy from Terminal with Wrangler CLI
-You can deploy directly to Cloudflare Pages right from your machine:
-```bash
-# Authenticate with Cloudflare (first time only)
-npx wrangler login
-
-# Deploy current directory directly to Cloudflare Pages
-npm run deploy
-# or
-npx wrangler pages deploy . --project-name=ganesh-portfolio
-```
-
-For preview deployments on a separate branch URL:
-```bash
-npm run deploy:preview
-```
-
-#### Method 3: Automated CI/CD with GitHub Actions
-A production GitHub Actions workflow is included in `.github/workflows/deploy-cloudflare.yml`. To enable automated deployments on every Git push:
-1. In your GitHub repository, go to **Settings** > **Secrets and variables** > **Actions**.
-2. Add the following repository secrets:
-   - `CLOUDFLARE_API_TOKEN`: Created in Cloudflare Dashboard under **My Profile** > **API Tokens** (using the *Edit Cloudflare Workers* template).
-   - `CLOUDFLARE_ACCOUNT_ID`: Found on your Cloudflare dashboard overview or Workers & Pages URL.
-
-#### Cloudflare Pages Edge Optimizations Included
-- **`_headers`**:
-  - **Asset Caching**: Sets `Cache-Control: public, max-age=31536000, immutable` on all scripts, stylesheets, SVGs, and images so repeat visits load instantly from the edge cache.
-  - **HTML Freshness**: Sets `Cache-Control: public, max-age=0, must-revalidate` for HTML files so updates are immediately visible to visitors without hard refreshing.
-  - **Hardened Security**: Includes `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security`, and restricted `Permissions-Policy`.
-- **`_redirects`**: Automatically handles 301 canonical redirects (e.g. `/index.html` → `/`).
-- **`404.html`**: Fully styled custom 404 page matching the Swiss Bento theme with automatic route diagnostics and instant theme sync.
-- **`wrangler.toml`**: Pre-configured with `pages_build_output_dir = "."` and project name.
-
----
-
-### Alternative Platforms
-
-#### GitHub Pages
-1. Push this repository to GitHub.
-2. In repository **Settings** > **Pages**, set branch to `main` (or `master`) and directory to `/ (root)`.
-
-#### Vercel / Netlify
-- **Vercel**: Import the repository; automatically detects static HTML.
-- **Netlify**: Drag and drop the folder into Netlify Drop or link the Git repository. Publish directory is `.`.
-
----
-
-## ♿ Accessibility & Performance
-
-- **Semantic HTML5**: Native `<header>`, `<main>`, `<section>`, `<article>`, `<nav>`, and `<footer>` elements.
-- **Keyboard Navigation**: Accessible focus indicators (`:focus-visible`), keyboard skip link, and Tab-trapped modals.
-- **Screen Reader Support**: Complete ARIA attributes (`aria-expanded`, `aria-hidden`, `aria-controls`, `role="dialog"`, `role="switch"`).
-- **Reduced Motion Support**: Comprehensive `@media (prefers-reduced-motion: reduce)` rules that automatically disable animations and smooth scroll loops.
-- **Fast First Paint**: Core layout styles and design tokens render instantaneously with zero layout shift.
-
----
-
-## 📄 License
-
-MIT License — feel free to use, adapt, and build upon this portfolio codebase.
+[Portfolio](https://ganeshseshagiri.pages.dev/) · [GitHub](https://github.com/Ganesh-Seshagiri) · [LinkedIn](https://www.linkedin.com/in/sganesh15) · [heygannu15@gmail.com](mailto:heygannu15@gmail.com)
