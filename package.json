@@ -1,15 +1,18 @@
 {
   "name": "ganesh-portfolio",
-  "version": "1.0.0",
-  "description": "Apple-inspired backend developer portfolio for Ganesh Seshagiri featuring Dynamic Island navigation, System/Light/Dark appearance, interactive architecture diagrams, and case studies.",
-  "main": "index.html",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Apple-inspired React + TypeScript portfolio for Ganesh Seshagiri powered by IslandCN Dynamic Island and Lenis.",
   "scripts": {
-    "start": "npx serve .",
-    "dev": "npx serve .",
-    "preview": "npx serve .",
-    "build": "echo \"Static build ready - no compilation required\"",
-    "deploy": "wrangler deploy",
-    "deploy:pages": "wrangler pages deploy ."
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:pages": "npm run build && wrangler pages deploy dist"
   },
   "keywords": [
     "portfolio",
@@ -17,14 +20,39 @@
     "nodejs",
     "express",
     "postgresql",
-    "bento-ui",
-    "clean-architecture",
-    "modular-javascript"
+    "react",
+    "islandcn",
+    "typescript"
   ],
   "author": "Ganesh Seshagiri",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/santjsx/Ganesh_portfolio.git"
+  },
+  "dependencies": {
+    "lenis": "^1.3.29",
+    "lucide-react": "^1.85.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }
