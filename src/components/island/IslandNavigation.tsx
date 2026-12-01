@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ArrowUpRight, ChevronLeft, Copy, FolderGit2, Home, Info, Layers, Mail } from 'lucide-react';
 import type { ProjectItem } from '@/data/projects';
 import { IslandAppearance } from './IslandAppearance';
@@ -24,7 +25,7 @@ export const PRIMARY_NAV_ITEMS: readonly {
   { id: 'contact', to: '/contact', label: 'Contact', Icon: Mail },
 ];
 
-export function IslandNavigation({
+export const IslandNavigation = memo(function IslandNavigation({
   activeNav,
   activeProject,
   onNavigate,
@@ -100,4 +101,4 @@ export function IslandNavigation({
       </div>
     </div>
   );
-}
+});

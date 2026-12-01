@@ -58,8 +58,14 @@ export const createFrameClock = (options: ClockOptions = {}): ControllableClock 
   };
 
   const runTimersUntil = (time: number, setNow: (t: number) => void) => {
+    if (timers.length === 0) return;
     for (;;) {
-      const due = timers.filter((timer) => timer.at <= time).sort((a, b) => a.at - b.at || a.id - b.id)[0];
+      let due: Timer | undefined;
+      for (const timer of timers) {
+        if (timer.at <= time && (!due || timer.at < due.at || (timer.at === due.at && timer.id < due.id))) {
+          due = timer;
+        }
+      }
       if (!due) return;
       timers = timers.filter((timer) => timer.id !== due.id);
       setNow(due.at);
@@ -68,12 +74,18 @@ export const createFrameClock = (options: ClockOptions = {}): ControllableClock 
   };
 
   const emitFrame = (time: number) => {
+    if (frameListeners.size === 0) return;
+    if (frameListeners.size === 1) {
+      for (const listener of frameListeners) listener(time);
+      return;
+    }
     for (const listener of [...frameListeners]) listener(time);
   };
 
   const loop = () => {
     raf = 0;
     if (paused) return;
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     const time = now();
     runTimersUntil(time, () => undefined);
     emitFrame(time);
@@ -82,9 +94,23 @@ export const createFrameClock = (options: ClockOptions = {}): ControllableClock 
 
   const schedule = () => {
     if (raf || paused || !hasWindow()) return;
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     if (frameListeners.size === 0 && timers.length === 0) return;
     raf = window.requestAnimationFrame(loop);
   };
+
+  if (typeof document !== "undefined" && !options.wrapTimer) {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        if (raf && hasWindow()) {
+          window.cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      } else {
+        schedule();
+      }
+    });
+  }
 
   return {
     now,

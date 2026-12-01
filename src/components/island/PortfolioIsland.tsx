@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ChevronDown, Info, X } from 'lucide-react';
-import { useIsland } from '@/lib/island';
+import { useIslandActions, useIslandExpanded } from '@/lib/island';
 import { PROFILE } from '@/data/profile';
 import { LINKS } from '@/data/links';
 import { getProjectBySlug } from '@/data/projects';
@@ -12,13 +12,37 @@ import { IslandNavigation, type NavDestination } from './IslandNavigation';
 
 const ACTIVITY_ID = 'portfolio-shell';
 
-export function PortfolioIsland() {
+const COMPACT_BRANDING = (
+  <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold tracking-tight text-white whitespace-nowrap">
+    <span
+      className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[5px] bg-white/[0.14] text-[9.5px] font-bold text-white shrink-0"
+      aria-hidden="true"
+    >
+      {PROFILE.initials}
+    </span>
+    <span>Ganesh</span>
+  </span>
+);
+
+const EXPANDED_AVATAR = (
+  <span className="inline-flex items-center justify-center w-10 h-10 shrink-0" aria-hidden="true">
+    <ProfileAvatar size="island" decorative eager />
+  </span>
+);
+
+export const PortfolioIsland = memo(function PortfolioIsland() {
   const location = useLocation();
   const navigate = useNavigate();
-  const island = useIsland();
+  const island = useIslandActions();
+  const isExpanded = useIslandExpanded();
   const { feedback, notify } = useFeedback();
   const { copy } = useClipboard();
+
   const lastSignatureRef = useRef<string>('');
+  const registeredRef = useRef(false);
+  const wasExpandedRef = useRef(isExpanded);
+  const pathnameRef = useRef(location.pathname);
+  pathnameRef.current = location.pathname;
 
   const routeState = useMemo(() => {
     const projectMatch =
@@ -50,10 +74,14 @@ export function PortfolioIsland() {
     return { nav: 'home' as NavDestination, pageLabel: '404', project: undefined };
   }, [location.pathname]);
 
+  const handlePress = useCallback(() => {
+    island.expand(ACTIVITY_ID);
+  }, [island]);
+
   const handleNavigate = useCallback(
     (to: string) => {
       island.collapse();
-      if (location.pathname !== to) {
+      if (pathnameRef.current !== to) {
         navigate(to);
         requestAnimationFrame(() => {
           document.getElementById('main-content')?.focus({ preventScroll: true });
@@ -66,19 +94,29 @@ export function PortfolioIsland() {
         });
       }
     },
-    [island, location.pathname, navigate],
+    [island, navigate],
   );
 
-  const handleCopyEmail = useCallback(async () => {
-    const ok = await copy(LINKS.email);
-    island.collapse();
-    if (ok) {
-      notify('Email copied', 'success', 2200);
-    } else {
-      notify('Unable to copy', 'error', 2600);
-      navigate('/contact', { state: { clipboardFailed: true } });
-    }
+  const handleCopyEmail = useCallback(() => {
+    void copy(LINKS.email).then((ok) => {
+      island.collapse();
+      if (ok) {
+        notify('Email copied', 'success', 2200);
+      } else {
+        notify('Unable to copy', 'error', 2600);
+        navigate('/contact', { state: { clipboardFailed: true } });
+      }
+    });
   }, [copy, island, navigate, notify]);
+
+  const handleClose = useCallback(() => {
+    island.collapse();
+    requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLButtonElement>('[data-islandcn-hit="pill"]')
+        ?.focus({ preventScroll: true });
+    });
+  }, [island]);
 
   const compactLeading = useMemo(() => {
     if (feedback) {
@@ -106,17 +144,7 @@ export function PortfolioIsland() {
       );
     }
 
-    return (
-      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold tracking-tight text-white whitespace-nowrap">
-        <span
-          className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[5px] bg-white/[0.14] text-[9.5px] font-bold text-white shrink-0"
-          aria-hidden="true"
-        >
-          {PROFILE.initials}
-        </span>
-        <span>Ganesh</span>
-      </span>
-    );
+    return COMPACT_BRANDING;
   }, [feedback]);
 
   const compactTrailing = useMemo(() => {
@@ -144,53 +172,42 @@ export function PortfolioIsland() {
     );
   }, [feedback, routeState.pageLabel]);
 
+  const expandedTrailing = useMemo(
+    () => (
+      <span className="inline-flex items-center justify-center w-10 h-10 shrink-0">
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Close navigation menu"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.12] border border-white/[0.06] text-white/85 hover:bg-white/[0.2] hover:text-white transition-colors cursor-pointer"
+        >
+          <X className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      </span>
+    ),
+    [handleClose],
+  );
+
   const expandedContent = useMemo(
     () => ({
-      leading: (
-        <span className="inline-flex items-center justify-center w-10 h-10 shrink-0" aria-hidden="true">
-          <ProfileAvatar size="island" decorative eager />
-        </span>
-      ),
+      leading: EXPANDED_AVATAR,
       center: (
         <span className="block w-full text-center text-[13.5px] font-semibold tracking-tight leading-tight text-white truncate">
           {routeState.project ? routeState.project.title : PROFILE.name}
         </span>
       ),
-      trailing: (
-        <span className="inline-flex items-center justify-center w-10 h-10 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              island.collapse();
-              requestAnimationFrame(() => {
-                document
-                  .querySelector<HTMLButtonElement>('[data-islandcn-hit="pill"]')
-                  ?.focus({ preventScroll: true });
-              });
-            }}
-            aria-label="Close navigation menu"
-            className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.12] border border-white/[0.06] text-white/85 hover:bg-white/[0.2] hover:text-white transition-colors cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
-          </button>
-        </span>
-      ),
+      trailing: expandedTrailing,
       bottom: (
         <IslandNavigation
           activeNav={routeState.nav}
           activeProject={routeState.project}
           onNavigate={handleNavigate}
-          onCopyEmail={() => {
-            void handleCopyEmail();
-          }}
+          onCopyEmail={handleCopyEmail}
         />
       ),
     }),
-    [handleCopyEmail, handleNavigate, island, routeState.nav, routeState.project],
+    [expandedTrailing, handleCopyEmail, handleNavigate, routeState.nav, routeState.project],
   );
-
-  const isRegistered = island.activities.some((a) => a.id === ACTIVITY_ID);
-  const isExpanded = island.presentation === 'expanded';
 
   useEffect(() => {
     const label = feedback
@@ -198,17 +215,21 @@ export function PortfolioIsland() {
       : `Ganesh Seshagiri, ${routeState.pageLabel}`;
     const signature = `${routeState.pageLabel}:${feedback?.id ?? 0}`;
     const shouldCrossfade =
-      isRegistered &&
+      registeredRef.current &&
+      !isExpanded &&
+      !wasExpandedRef.current &&
       lastSignatureRef.current !== '' &&
       lastSignatureRef.current !== signature;
     lastSignatureRef.current = signature;
+    wasExpandedRef.current = isExpanded;
 
-    if (!isRegistered) {
+    if (!registeredRef.current) {
+      registeredRef.current = true;
       island.start({
         id: ACTIVITY_ID,
         label,
         priority: 1,
-        onPress: () => island.expand(ACTIVITY_ID),
+        onPress: handlePress,
         compact: {
           leading: compactLeading,
           trailing: compactTrailing,
@@ -221,7 +242,7 @@ export function PortfolioIsland() {
 
     island.update(ACTIVITY_ID, {
       label,
-      onPress: () => island.expand(ACTIVITY_ID),
+      onPress: handlePress,
       compact: {
         leading: compactLeading,
         trailing: compactTrailing,
@@ -234,13 +255,15 @@ export function PortfolioIsland() {
     compactTrailing,
     expandedContent,
     feedback,
-    isRegistered,
+    handlePress,
+    isExpanded,
     island,
     routeState.pageLabel,
   ]);
 
   useEffect(() => {
     return () => {
+      registeredRef.current = false;
       island.end(ACTIVITY_ID);
     };
   }, [island]);
@@ -262,4 +285,4 @@ export function PortfolioIsland() {
       className="fixed inset-0 z-40 bg-black/10 dark:bg-black/30"
     />
   );
-}
+});

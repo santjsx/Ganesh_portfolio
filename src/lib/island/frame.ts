@@ -191,8 +191,16 @@ const smoothstep = (x: number) => {
   return c * c * (3 - 2 * c);
 };
 
+const emptyPaths = { pill: "", bubble: "", bridge: "", clip: "", outline: "", bubbleClip: "" };
+
 /** Pose of the shape at time `t` (seconds), laid out on a stage `stageWidth` wide. */
-export const frameAt = (shape: ShapeAnimation, t: number, stageWidth: number, metrics: IslandMetrics): FrameGeometry => {
+export const frameAt = (
+  shape: ShapeAnimation,
+  t: number,
+  stageWidth: number,
+  metrics: IslandMetrics,
+  includePaths = true,
+): FrameGeometry => {
   const pose = pillPose(shape, t);
   const width = Math.max(0, pose.right.value - pose.left.value);
   const h = Math.max(0, pose.height.value);
@@ -219,68 +227,77 @@ export const frameAt = (shape: ShapeAnimation, t: number, stageWidth: number, me
   const bl = base.left - (base.width * (gb - 1)) / 2;
   const by = base.top - (base.height * (gb - 1)) / 2;
 
-  // Continuous corners by default; with smoothing 0 the superellipse settings take over. The
-  // outline is drawn inside the shape by the shadow's pull on the edge (`expanded.shadow.pull`).
   const e = metrics.expanded;
-  const superCorner = (r: number) => ({
-    rx: Math.min(width / 2, r * (1 + (e.cornerAspect - 1) * expansion)),
-    ry: r,
-    exponent: 2 + (e.cornerExponent - 2) * expansion,
-  });
   const pull = e.shadow.pull;
   const k = pull.opacity > 0 ? (expansion * e.shadow.opacity) / pull.opacity : 0;
   const dx = pull.side * k;
   const dy = pull.top * k;
   const dw = Math.max(0, width - 2 * dx);
   const dh = Math.max(0, h - (pull.top + pull.bottom) * k);
-  const smoothing = metrics.corner.smoothing;
-  const pill =
-    smoothing > 0
-      ? continuousRectPath(x + dx, y + dy, dw, dh, Math.min(radius, dh / 2, dw / 2), smoothing, Math.min(lead, dh / 2, dw / 2))
-      : roundedRectPath(x + dx, y + dy, dw, dh, superCorner(radius), lead === radius ? undefined : superCorner(lead));
   const showBubble = bh >= 0.5;
-  const neck = shape.joinFrom !== null && t >= shape.joinFrom ? null : shape.neck;
-  const bubble = showBubble ? capsulePath(bl, by, bw, bh, smoothing) : "";
-  // The neck joins the pill's trailing cap to the capsule's leading cap while the pill is still
-  // capsule-sized; overlapping caps read as one two-lobe blob, as on the simulator.
-  const capsules = showBubble && h <= metrics.minimal.height * 1.25;
-  const pillCap = { x: x + width - h / 2, y: y + h / 2, r: h / 2 };
-  const bubbleCap = { x: bl + bh / 2, y: by + bh / 2, r: bh / 2 };
-  const maxGap = neck?.gap ?? metrics.bridge.maxGap;
-  const joined = capsules ? bridgePath(pillCap, bubbleCap, { ...metrics.bridge, maxGap, power: neck?.power }) : "";
-  // Once the neck has snapped, each end keeps a pointed nub toward the other that shrinks as they part
-  // (round 40): until the return's own time, so the break after the rejoin is round, as on iOS.
-  const tip = neck?.tip;
-  let nubs = "";
-  if (capsules && joined === "" && tip && t < tip.until && tip.reach > 0) {
-    const gap = Math.hypot(bubbleCap.x - pillCap.x, bubbleCap.y - pillCap.y) - pillCap.r - bubbleCap.r;
-    const length = tip.length * Math.min(1, Math.max(0, 1 - (gap - maxGap) / tip.reach));
-    if (gap >= 0 && length > 0) nubs = `${cuspPath(pillCap, bubbleCap, length)} ${cuspPath(bubbleCap, pillCap, length)}`;
+
+  let paths = emptyPaths;
+  if (includePaths) {
+    const superCorner = (r: number) => ({
+      rx: Math.min(width / 2, r * (1 + (e.cornerAspect - 1) * expansion)),
+      ry: r,
+      exponent: 2 + (e.cornerExponent - 2) * expansion,
+    });
+    const smoothing = metrics.corner.smoothing;
+    const pill =
+      smoothing > 0
+        ? continuousRectPath(x + dx, y + dy, dw, dh, Math.min(radius, dh / 2, dw / 2), smoothing, Math.min(lead, dh / 2, dw / 2))
+        : roundedRectPath(x + dx, y + dy, dw, dh, superCorner(radius), lead === radius ? undefined : superCorner(lead));
+    const neck = shape.joinFrom !== null && t >= shape.joinFrom ? null : shape.neck;
+    const bubble = showBubble ? capsulePath(bl, by, bw, bh, smoothing) : "";
+    // The neck joins the pill's trailing cap to the capsule's leading cap while the pill is still
+    // capsule-sized; overlapping caps read as one two-lobe blob, as on the simulator.
+    const capsules = showBubble && h <= metrics.minimal.height * 1.25;
+    const pillCap = { x: x + width - h / 2, y: y + h / 2, r: h / 2 };
+    const bubbleCap = { x: bl + bh / 2, y: by + bh / 2, r: bh / 2 };
+    const maxGap = neck?.gap ?? metrics.bridge.maxGap;
+    const joined = capsules ? bridgePath(pillCap, bubbleCap, { ...metrics.bridge, maxGap, power: neck?.power }) : "";
+    // Once the neck has snapped, each end keeps a pointed nub toward the other that shrinks as they part
+    // (round 40): until the return's own time, so the break after the rejoin is round, as on iOS.
+    const tip = neck?.tip;
+    let nubs = "";
+    if (capsules && joined === "" && tip && t < tip.until && tip.reach > 0) {
+      const gap = Math.hypot(bubbleCap.x - pillCap.x, bubbleCap.y - pillCap.y) - pillCap.r - bubbleCap.r;
+      const length = tip.length * Math.min(1, Math.max(0, 1 - (gap - maxGap) / tip.reach));
+      if (gap >= 0 && length > 0) nubs = `${cuspPath(pillCap, bubbleCap, length)} ${cuspPath(bubbleCap, pillCap, length)}`;
+    }
+    const bridge = joined || nubs;
+    const { chamfer, radius: clipRadius } = metrics.contentClip;
+    const clipOf = (cx: number, cy: number, cw: number, ch: number, r: number, cap: number, rl = r) => {
+      if (chamfer > 0 && cap === clipRadius) return chamferPath(cx, cy, cw, ch, r * chamfer);
+      // Concentric with the island, its corner radius capped: big corners clip content, capsules don't.
+      const inset = Math.max(0, r - cap);
+      const rc = Math.min(r, cap);
+      if (rl === r) return roundedRectPath(cx + inset, cy + inset, Math.max(0, cw - 2 * inset), Math.max(0, ch - 2 * inset), { rx: rc, ry: rc, exponent: 2 });
+      // Rounder left corners (`cornerLead`): the left side is inset by its own radius, the top and
+      // bottom by the smaller one, so neither side's content is cut more than its own corner asks.
+      const insetL = Math.max(0, rl - cap);
+      const v = Math.min(inset, insetL);
+      const rcl = Math.min(rl, cap);
+      return roundedRectPath(cx + insetL, cy + v, Math.max(0, cw - inset - insetL), Math.max(0, ch - 2 * v), { rx: rc, ry: rc, exponent: 2 }, { rx: rcl, ry: rcl, exponent: 2 });
+    };
+    const bubbleClip = showBubble ? clipOf(bl, by, bw, bh, bh / 2, clipRadius) : "";
+    const mainClip = clipOf(x, y, width, h, radius, clipRadius, lead);
+    const clip = showBubble ? `${mainClip} ${bubbleClip}` : mainClip;
+    const outline =
+      !showBubble && chamfer <= 0 && radius <= clipRadius && lead <= clipRadius
+        ? mainClip
+        : showBubble
+          ? `${clipOf(x, y, width, h, radius, Infinity, lead)} ${clipOf(bl, by, bw, bh, bh / 2, Infinity)}`
+          : clipOf(x, y, width, h, radius, Infinity, lead);
+    paths = { pill, bubble, bridge, clip, outline, bubbleClip };
   }
-  const bridge = joined || nubs;
-  const { chamfer, radius: clipRadius } = metrics.contentClip;
-  const clipOf = (cx: number, cy: number, cw: number, ch: number, r: number, cap: number, rl = r) => {
-    if (chamfer > 0 && cap === clipRadius) return chamferPath(cx, cy, cw, ch, r * chamfer);
-    // Concentric with the island, its corner radius capped: big corners clip content, capsules don't.
-    const inset = Math.max(0, r - cap);
-    const rc = Math.min(r, cap);
-    if (rl === r) return roundedRectPath(cx + inset, cy + inset, Math.max(0, cw - 2 * inset), Math.max(0, ch - 2 * inset), { rx: rc, ry: rc, exponent: 2 });
-    // Rounder left corners (`cornerLead`): the left side is inset by its own radius, the top and
-    // bottom by the smaller one, so neither side's content is cut more than its own corner asks.
-    const insetL = Math.max(0, rl - cap);
-    const v = Math.min(inset, insetL);
-    const rcl = Math.min(rl, cap);
-    return roundedRectPath(cx + insetL, cy + v, Math.max(0, cw - inset - insetL), Math.max(0, ch - 2 * v), { rx: rc, ry: rc, exponent: 2 }, { rx: rcl, ry: rcl, exponent: 2 });
-  };
-  const bubbleClip = showBubble ? clipOf(bl, by, bw, bh, bh / 2, clipRadius) : "";
-  const clip = `${clipOf(x, y, width, h, radius, clipRadius, lead)} ${bubbleClip}`;
-  const outline = `${clipOf(x, y, width, h, radius, Infinity, lead)} ${showBubble ? clipOf(bl, by, bw, bh, bh / 2, Infinity) : ""}`;
 
   return {
     pill: { x, y, width, height: h, radius, lead },
     drawn: { x: x + dx, y: y + dy, width: dw, height: dh, radius: Math.min(radius, dh / 2, dw / 2), lead: Math.min(lead, dh / 2, dw / 2) },
     bubble: { x: bl, y: by, width: showBubble ? bw : 0, height: bh, span: bw, scale: gb },
-    paths: { pill, bubble, bridge, clip, outline, bubbleClip },
+    paths,
     expansion,
     shadow: Math.min(expansion, Math.max(0, shape.shadow.valueAt(t))),
   };

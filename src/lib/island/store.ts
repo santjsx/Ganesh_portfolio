@@ -67,44 +67,65 @@ const shownOf = (snapshot: Pick<IslandSnapshot, "activities" | "front">, group: 
 export const isShown = (snapshot: Pick<IslandSnapshot, "activities" | "front" | "handoff">, activity: Activity) =>
   activity.group === null || (snapshot.handoff !== activity.group && shownOf(snapshot, activity.group) === activity.id);
 
+let cachedSceneKey: Pick<IslandSnapshot, "activities" | "expanded" | "front" | "handoff"> | null = null;
+let cachedSceneValue: IslandScene | null = null;
+
 export const deriveScene = (snapshot: IslandSnapshot): IslandScene => {
+  if (
+    cachedSceneKey !== null &&
+    cachedSceneValue !== null &&
+    cachedSceneKey.activities === snapshot.activities &&
+    cachedSceneKey.expanded === snapshot.expanded &&
+    cachedSceneKey.front === snapshot.front &&
+    cachedSceneKey.handoff === snapshot.handoff
+  ) {
+    return cachedSceneValue;
+  }
   const [first, second] = snapshot.activities.filter((a) => isShown(snapshot, a));
   const expanded = snapshot.expanded ? snapshot.activities.find((a) => a.id === snapshot.expanded?.id) : undefined;
+  let scene: IslandScene;
   if (expanded) {
-    return {
+    scene = {
       presentation: { kind: "expanded", ...expanded.content.expanded },
       contentKey: `expanded:${keyOf(expanded)}`,
       label: expanded.label,
       primary: expanded,
       detached: null,
     };
-  }
-  if (!first) {
-    return { presentation: { kind: "idle" }, contentKey: "idle", label: "", primary: null, detached: null };
-  }
-  if (!second) {
-    return {
+  } else if (!first) {
+    scene = { presentation: { kind: "idle" }, contentKey: "idle", label: "", primary: null, detached: null };
+  } else if (!second) {
+    scene = {
       presentation: { kind: "compact", ...first.content.compact },
       contentKey: `compact:${keyOf(first)}`,
       label: first.label,
       primary: first,
       detached: null,
     };
+  } else {
+    // iOS 27 shows both activities' compact content in the split; `minimal` is the fallback the
+    // renderer switches to when that doesn't fit.
+    scene = {
+      presentation: {
+        kind: "minimal",
+        attached: minimalOf(first.content),
+        detached: minimalOf(second.content),
+        split: { attached: first.content.compact ?? {}, detached: second.content.compact ?? {} },
+      },
+      contentKey: `minimal:${keyOf(first)}:${keyOf(second)}`,
+      label: `${first.label}, ${second.label}`,
+      primary: first,
+      detached: second,
+    };
   }
-  // iOS 27 shows both activities' compact content in the split; `minimal` is the fallback the
-  // renderer switches to when that doesn't fit.
-  return {
-    presentation: {
-      kind: "minimal",
-      attached: minimalOf(first.content),
-      detached: minimalOf(second.content),
-      split: { attached: first.content.compact ?? {}, detached: second.content.compact ?? {} },
-    },
-    contentKey: `minimal:${keyOf(first)}:${keyOf(second)}`,
-    label: `${first.label}, ${second.label}`,
-    primary: first,
-    detached: second,
+  cachedSceneKey = {
+    activities: snapshot.activities,
+    expanded: snapshot.expanded,
+    front: snapshot.front,
+    handoff: snapshot.handoff,
   };
+  cachedSceneValue = scene;
+  return scene;
 };
 
 const minimalOf = (content: ActivityContent) => content.minimal ?? content.compact?.leading ?? null;

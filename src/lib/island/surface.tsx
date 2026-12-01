@@ -5,9 +5,8 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
-  useEffect,
-  useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -28,7 +27,7 @@ import {
 } from "./geometry";
 import { IslandLayer, type SlotName } from "./layer";
 import { continuousRectPath } from "./path";
-import { isAppleWebKit, writeBlur } from "./platform";
+import { writeBlur } from "./platform";
 import { Skirts, skirtBlur, skirtDim, skirtWeight } from "./skirt";
 import type { IslandMetrics } from "./metrics";
 import type { ContentMotion, DelayedSpring, ExpandedRegion, IslandMotion, RegionLag } from "./motion";
@@ -536,7 +535,15 @@ const keylineAt = (
   return keyline * grown * expanded * dip;
 };
 
-const shadowBox: CSSProperties = { position: "absolute", top: 0, left: 0, display: "none", pointerEvents: "none" };
+const shadowBox: CSSProperties = {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  visibility: "hidden",
+  pointerEvents: "none",
+  transformOrigin: "0 0",
+  willChange: "transform, opacity",
+};
 
 const srOnly: CSSProperties = {
   position: "absolute",
@@ -551,7 +558,7 @@ const srOnly: CSSProperties = {
 };
 
 const surfaceCss = `
-[data-islandcn-hit]{position:absolute;top:0;left:0;margin:0;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[data-islandcn-hit]{position:absolute;top:0;left:0;margin:0;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;transform-origin:0 0}
 [data-islandcn-hit]:focus{outline:none}
 [data-islandcn-hit]:focus-visible{outline:2px solid #0a84ff;outline-offset:3px}
 [data-islandcn-fit]{overflow-x:clip}
@@ -628,15 +635,8 @@ const bubbleCut = (exit: DelayedSpring): Transition =>
   exit.response <= 0 ? { kind: "tween", duration: 1e-4, delay: exit.delay } : { kind: "spring", spring: exit, delay: exit.delay };
 
 /**
- * A shadow layer's blur as feGaussianBlur's "x y" standard deviations: `blur` is twice the vertical
- * one, as in CSS drop-shadow, and `aspect` widens or narrows it sideways.
- */
-const blurDeviation = (layer: { blur: number; aspect: number }) => `${(layer.blur / 2) * layer.aspect} ${layer.blur / 2}`;
-
-/**
- * The shadow as CSS box shadows, for Apple's WebKit (`platform.ts`): the key layer over the tail,
- * at this frame's alpha. CSS blur radius is twice the standard deviation, as `blur` is here; the
- * sideways `aspect` and the grain are left out (under a level at 3x).
+ * Static CSS box shadow at full target opacity. Animated via GPU opacity and transform during
+ * spring motion to prevent per-frame shadow re-rasterization across mobile GPUs.
  */
 const boxShadow = (shadow: IslandMetrics["expanded"]["shadow"], alpha: number) =>
   `0 ${shadow.offsetY}px ${shadow.blur}px rgba(0,0,0,${alpha.toFixed(4)}), 0 ${shadow.tail.offsetY}px ${shadow.tail.blur}px rgba(0,0,0,${(alpha * shadow.tail.strength).toFixed(4)})`;
@@ -648,56 +648,191 @@ const boxShadow = (shadow: IslandMetrics["expanded"]["shadow"], alpha: number) =
  */
 const shadowInset = 1;
 
-/** Places one shadow box, or hides it. */
-const placeShadow = (element: HTMLDivElement | null, box: { x: number; y: number; width: number; height: number; radius: number; lead?: number }, css: string | null) => {
+interface CachedHitBox {
+  w: number;
+  h: number;
+  r: number;
+  visible: boolean;
+  transform: string;
+}
+
+const placeHitBox = (
+  element: HTMLButtonElement | null,
+  box: { x: number; y: number; width: number; height: number; radius: number },
+  cache: { current: CachedHitBox | null },
+  still: boolean,
+  hideWhenTiny = false,
+) => {
   if (!element) return;
-  const show = css !== null && box.width > 2 * shadowInset && box.height > 2 * shadowInset;
-  element.style.display = show ? "block" : "none";
+  const visible = !hideWhenTiny || box.height >= 1;
+  let c = cache.current;
+  if (!c) {
+    c = { w: -1, h: -1, r: -1, visible: !hideWhenTiny, transform: "" };
+    cache.current = c;
+  }
+  if (hideWhenTiny && c.visible !== visible) {
+    element.style.display = visible ? "block" : "none";
+    c.visible = visible;
+  }
+  if (!visible) return;
+  if (still || c.w <= 0 || c.h <= 0) {
+    if (c.w !== box.width) {
+      element.style.width = `${box.width}px`;
+      c.w = box.width;
+    }
+    if (c.h !== box.height) {
+      element.style.height = `${box.height}px`;
+      c.h = box.height;
+    }
+    if (c.r !== box.radius) {
+      element.style.borderRadius = `${box.radius}px`;
+      c.r = box.radius;
+    }
+    const tr = `translate3d(${box.x}px, ${box.y}px, 0)`;
+    if (c.transform !== tr) {
+      element.style.transform = tr;
+      c.transform = tr;
+    }
+  } else {
+    const sx = box.width / Math.max(1, c.w);
+    const sy = box.height / Math.max(1, c.h);
+    const tr = `translate3d(${box.x}px, ${box.y}px, 0) scale(${sx}, ${sy})`;
+    if (c.transform !== tr) {
+      element.style.transform = tr;
+      c.transform = tr;
+    }
+  }
+};
+
+interface CachedShadowBox {
+  w: number;
+  h: number;
+  r: number;
+  lead: number;
+  css: string;
+  visible: boolean;
+  opacity: string;
+  transform: string;
+}
+
+/** Places one composited shadow box, or hides it, using only transform+opacity in flight. */
+const placeShadowLayer = (
+  element: HTMLDivElement | null,
+  box: { x: number; y: number; width: number; height: number; radius: number; lead?: number },
+  restBox: { width: number; height: number; radius: number } | null,
+  staticCss: string | null,
+  opacityRatio: number,
+  cache: { current: CachedShadowBox | null },
+  still: boolean,
+) => {
+  if (!element) return;
+  const w = box.width - 2 * shadowInset;
+  const h = box.height - 2 * shadowInset;
+  const show = staticCss !== null && opacityRatio > 0.002 && w > 0 && h > 0;
+  let c = cache.current;
+  if (!c) {
+    c = { w: -1, h: -1, r: -1, lead: -1, css: "", visible: false, opacity: "", transform: "" };
+    cache.current = c;
+  }
+  if (c.visible !== show) {
+    element.style.visibility = show ? "visible" : "hidden";
+    c.visible = show;
+  }
   if (!show) return;
-  element.style.transform = `translate(${box.x + shadowInset}px, ${box.y + shadowInset}px)`;
-  element.style.width = `${box.width - 2 * shadowInset}px`;
-  element.style.height = `${box.height - 2 * shadowInset}px`;
+  if (c.css !== staticCss) {
+    element.style.boxShadow = staticCss;
+    c.css = staticCss;
+  }
+  const opStr = opacityRatio >= 0.999 ? "1" : opacityRatio.toFixed(4);
+  if (c.opacity !== opStr) {
+    element.style.opacity = opStr;
+    c.opacity = opStr;
+  }
   const r = Math.max(0, box.radius - shadowInset);
-  // Rounder left corners (`cornerLead`): top-left, top-right, bottom-right, bottom-left.
   const lead = box.lead === undefined || box.lead === box.radius ? r : Math.max(0, box.lead - shadowInset);
-  element.style.borderRadius = lead === r ? `${r}px` : `${lead}px ${r}px ${r}px ${lead}px`;
-  element.style.boxShadow = css;
+
+  if (still || c.w <= 0 || c.h <= 0) {
+    // When initializing mid-transition, lock base box to the expanded rest target so the GPU shadow
+    // texture is rasterized once at full target size rather than stretched up from compact.
+    const baseW = !still && restBox && restBox.width > 2 * shadowInset ? restBox.width - 2 * shadowInset : w;
+    const baseH = !still && restBox && restBox.height > 2 * shadowInset ? restBox.height - 2 * shadowInset : h;
+    const baseR = !still && restBox ? Math.max(0, restBox.radius - shadowInset) : r;
+    const baseLead = !still && restBox ? baseR : lead;
+    if (c.w !== baseW) {
+      element.style.width = `${baseW}px`;
+      c.w = baseW;
+    }
+    if (c.h !== baseH) {
+      element.style.height = `${baseH}px`;
+      c.h = baseH;
+    }
+    if (c.r !== baseR || c.lead !== baseLead) {
+      element.style.borderRadius = baseLead === baseR ? `${baseR}px` : `${baseLead}px ${baseR}px ${baseR}px ${baseLead}px`;
+      c.r = baseR;
+      c.lead = baseLead;
+    }
+    const sx = baseW > 0 ? w / baseW : 1;
+    const sy = baseH > 0 ? h / baseH : 1;
+    const tr =
+      sx === 1 && sy === 1
+        ? `translate3d(${box.x + shadowInset}px, ${box.y + shadowInset}px, 0)`
+        : `translate3d(${box.x + shadowInset}px, ${box.y + shadowInset}px, 0) scale(${sx}, ${sy})`;
+    if (c.transform !== tr) {
+      element.style.transform = tr;
+      c.transform = tr;
+    }
+  } else {
+    const sx = w / Math.max(1, c.w);
+    const sy = h / Math.max(1, c.h);
+    const tr = `translate3d(${box.x + shadowInset}px, ${box.y + shadowInset}px, 0) scale(${sx}, ${sy})`;
+    if (c.transform !== tr) {
+      element.style.transform = tr;
+      c.transform = tr;
+    }
+  }
 };
 
 const wallNow = () => (typeof performance === "undefined" ? Date.now() : performance.now());
 
-/** Side of the shadow's grain tile in device pixels. Its repeat (about 11 pt at 3x) is far below sight at 1 level. */
-const grainTileSize = 32;
+const pathCache = new WeakMap<Element, string>();
+const setPathD = (el: SVGPathElement | null, d: string) => {
+  if (!el || pathCache.get(el) === d) return;
+  pathCache.set(el, d);
+  el.setAttribute("d", d);
+};
 
-/**
- * A grain tile for the shadow's dither: black pixels whose alpha is uniform noise from a fixed
- * seed (mulberry32), as a PNG data URL, so every island and every capture draws the same grain.
- * Null where there is no canvas (server render); the filter then leaves the grain out.
- */
-const makeGrainTile = (): string | null => {
-  if (typeof document === "undefined") return null;
-  const canvas = document.createElement("canvas");
-  canvas.width = grainTileSize;
-  canvas.height = grainTileSize;
-  const context = canvas.getContext("2d");
-  if (!context) return null;
-  const image = context.createImageData(grainTileSize, grainTileSize);
-  let seed = 0x1c0de;
-  for (let i = 3; i < image.data.length; i += 4) {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-    image.data[i] = ((x ^ (x >>> 14)) >>> 0) % 256;
+interface CachedElStyles {
+  opacity?: string;
+  filter?: string;
+  transform?: string;
+  willChange?: string;
+  clipPath?: string;
+  visibility?: string;
+}
+
+const elStyleCache = new WeakMap<HTMLElement, CachedElStyles>();
+const getStyleSlot = (el: HTMLElement): CachedElStyles => {
+  let c = elStyleCache.get(el);
+  if (!c) {
+    c = {};
+    elStyleCache.set(el, c);
   }
-  context.putImageData(image, 0, 0);
-  return canvas.toDataURL("image/png");
+  return c;
+};
+const setCachedStyle = (el: HTMLElement, key: keyof CachedElStyles, value: string) => {
+  const c = getStyleSlot(el);
+  if (c[key] === value) return;
+  c[key] = value;
+  el.style[key] = value;
 };
 
 /** Draws one island: the black shape, the content layers, and the pressable hit areas. */
 export const IslandSurface = (props: IslandSurfaceProps) => {
   const { presentation, contentKey, metrics, interaction } = props;
 
-  const [containerWidth, setContainerWidth] = useState(0);
+  const [containerWidth, setContainerWidth] = useState(() =>
+    typeof document !== "undefined" && props.placement === "viewport" ? document.documentElement.clientWidth : 0,
+  );
   const stageWidth = islandScreenWidth(containerWidth, metrics);
   const stageHeight = Math.ceil(metrics.top + metrics.expanded.maxHeight * 1.3);
   const expandedWidth = expandedWidthFor(stageWidth, metrics);
@@ -775,18 +910,6 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
   for (const layer of visibleLeaving) layerKinds.current.set(layer.key, layer.presentation.kind);
 
   const svg = useRef<SVGSVGElement>(null);
-  // The shadow filter's id, unique per island and safe inside `url(#...)` (useId has colons).
-  const filterId = `islandcn-shadow-${useId().replace(/[^\w-]/g, "")}`;
-  const shadowId = useRef(filterId);
-  shadowId.current = filterId;
-  const shadowKey = useRef<SVGFEFuncAElement>(null);
-  const shadowTail = useRef<SVGFEFuncAElement>(null);
-  // The grain tile is drawn on a canvas once mounted, sized so one noise sample is one device pixel.
-  const [grain, setGrain] = useState<{ href: string; size: number } | null>(null);
-  useEffect(() => {
-    const href = makeGrainTile();
-    if (href) setGrain({ href, size: grainTileSize / (window.devicePixelRatio || 1) });
-  }, []);
   const shadowPill = useRef<HTMLDivElement>(null);
   const shadowBubble = useRef<HTMLDivElement>(null);
   const svgPill = useRef<SVGPathElement>(null);
@@ -802,6 +925,24 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
   const root = useRef<HTMLDivElement | null>(null);
   const unsubscribe = useRef<(() => void) | null>(null);
   const removing = useRef(new Set<string>());
+  const dprRef = useRef(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
+  const pillHitCache = useRef<CachedHitBox | null>(null);
+  const bubbleHitCache = useRef<CachedHitBox | null>(null);
+  const shadowPillCache = useRef<CachedShadowBox | null>(null);
+  const shadowBubbleCache = useRef<CachedShadowBox | null>(null);
+  const drawCache = useRef({ outlineClip: "", keylineOpacity: "", sensorOpacity: "" });
+  const measureCache = useRef<{
+    key: string;
+    presentation: IslandPresentation;
+    width: number;
+    measure: ContentMeasure;
+  } | null>(null);
+  const staticShadowCss = useMemo(
+    () => boxShadow(metrics.expanded.shadow, metrics.expanded.shadow.opacity),
+    [metrics.expanded.shadow],
+  );
+  const staticShadowRef = useRef(staticShadowCss);
+  staticShadowRef.current = staticShadowCss;
 
   const last = useRef<{
     key: string | null;
@@ -824,64 +965,72 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
   }, []);
 
   /** The shape's own writes: outline paths, hit areas, shadow, keyline and the content's clip. */
-  const drawShape = useCallback((frame: FrameGeometry, t: number, _clipPath: string) => {
-    const { metrics: m, reduced } = live.current;
+  const drawShape = useCallback((frame: FrameGeometry, t: number, still: boolean, stageW: number) => {
+    const { metrics: m, reduced, contentKey: activeKey } = live.current;
     const { pill, bubble, paths } = frame;
+    const dc = drawCache.current;
 
-    svgPill.current?.setAttribute("d", paths.pill);
-    svgBubble.current?.setAttribute("d", paths.bubble);
-    svgBridge.current?.setAttribute("d", paths.bridge);
-    // Content is clipped to the island with concentric corners, as on the simulator, so arriving
-    // content is revealed by the shape. The island's outline cuts everything; the concentric clip
-    // (`clipPath`) applies per layer: before the blur on expanded content, after it on the rest.
-    if (content.current) content.current.style.clipPath = paths.pill ? `path("${paths.outline}")` : "none";
+    setPathD(svgPill.current, paths.pill);
+    setPathD(svgBubble.current, paths.bubble);
+    setPathD(svgBridge.current, paths.bridge);
 
-    const hit = pillHit.current;
-    if (hit) {
-      hit.style.transform = `translate(${pill.x}px, ${pill.y}px)`;
-      hit.style.width = `${pill.width}px`;
-      hit.style.height = `${pill.height}px`;
-      hit.style.borderRadius = `${pill.radius}px`;
+    const nextOutline = paths.pill ? `path("${paths.outline}")` : "none";
+    if (content.current && dc.outlineClip !== nextOutline) {
+      content.current.style.clipPath = nextOutline;
+      dc.outlineClip = nextOutline;
     }
-    const bHit = bubbleHit.current;
-    if (bHit) {
-      bHit.style.display = bubble.height >= 1 ? "block" : "none";
-      bHit.style.transform = `translate(${bubble.x}px, ${bubble.y}px)`;
-      bHit.style.width = `${bubble.width}px`;
-      bHit.style.height = `${bubble.height}px`;
-      bHit.style.borderRadius = `${bubble.height / 2}px`;
-    }
-    if (svg.current) {
-      // The expanded island casts a soft shadow whose strength follows the expansion: two layers
-      // (`expanded.shadow` and its `tail`) in one SVG filter, their opacities written per frame.
-      const shadow = m.expanded.shadow;
-      const alpha = reduced ? (frame.expansion >= 1 ? shadow.opacity : 0) : shadow.opacity * frame.shadow;
-      const on = alpha > 0.002;
-      shadowKey.current?.setAttribute("slope", on ? alpha.toFixed(4) : "0");
-      shadowTail.current?.setAttribute("slope", on ? (alpha * shadow.tail.strength).toFixed(4) : "0");
-      // Apple's WebKit renders the SVG filter on the CPU every frame; it gets CSS shadows instead.
-      const boxes = isAppleWebKit();
-      svg.current.style.filter = on && !boxes ? `url(#${shadowId.current})` : "none";
-      const css = on && boxes ? boxShadow(shadow, alpha) : null;
-      placeShadow(shadowPill.current, frame.drawn, css);
-      placeShadow(shadowBubble.current, { ...bubble, radius: bubble.height / 2 }, css);
-    }
+
+    placeHitBox(pillHit.current, pill, pillHitCache, still, false);
+    placeHitBox(bubbleHit.current, { ...bubble, radius: bubble.height / 2 }, bubbleHitCache, still, true);
+
+    const shadow = m.expanded.shadow;
+    const rawAlpha = reduced ? (frame.expansion >= 1 ? shadow.opacity : 0) : shadow.opacity * frame.shadow;
+    const shadowRatio = shadow.opacity > 0 ? rawAlpha / shadow.opacity : 0;
+    const restTarget = rests.current.get(activeKey);
+    const expandedRestBox =
+      restTarget && layerKinds.current.get(activeKey) === "expanded"
+        ? {
+            width: restTarget.right - restTarget.left - 2 * shadow.pull.side,
+            height: restTarget.height - (shadow.pull.top + shadow.pull.bottom),
+            radius: restTarget.radius,
+          }
+        : null;
+    const shadowCss = shadowRatio > 0.002 ? staticShadowRef.current : null;
+    placeShadowLayer(shadowPill.current, frame.drawn, expandedRestBox, shadowCss, shadowRatio, shadowPillCache, still);
+    placeShadowLayer(
+      shadowBubble.current,
+      { ...bubble, radius: bubble.height / 2 },
+      null,
+      shadowCss,
+      shadowRatio,
+      shadowBubbleCache,
+      still,
+    );
+    void stageW;
 
     // Keyline: a faint band outside the edge on dark pages. It belongs to the activity, so it
     // grows in over the first points beyond idle and is gone once only idle remains.
     const keylineAlpha = keylineAt(frame, t, live.current, leavingKeys.current.length > 0, keylineDip.current);
-    for (const path of [kPill.current, kBubble.current, kBridge.current]) {
-      if (path) path.style.strokeOpacity = keylineAlpha > 0.001 ? keylineAlpha.toFixed(3) : "0";
+    const keylineStr = keylineAlpha > 0.001 ? keylineAlpha.toFixed(3) : "0";
+    if (dc.keylineOpacity !== keylineStr) {
+      dc.keylineOpacity = keylineStr;
+      for (const path of [kPill.current, kBubble.current, kBridge.current]) {
+        if (path) path.style.strokeOpacity = keylineStr;
+      }
     }
-    kPill.current?.setAttribute("d", paths.pill);
-    kBubble.current?.setAttribute("d", paths.bubble);
-    kBridge.current?.setAttribute("d", paths.bridge);
+    setPathD(kPill.current, paths.pill);
+    setPathD(kBubble.current, paths.bubble);
+    setPathD(kBridge.current, paths.bridge);
 
     // Keep sensor housing opacity full in capsule states so sliding compact content masks under
     // it cleanly, and fade it out as the expanded card opens so centered header text stays visible.
     if (svgSensor.current) {
       const sensorFade = clamp01(1 - (frame.expansion - 0.04) / 0.24);
-      svgSensor.current.style.opacity = `${(m.sensor.opacity * sensorFade).toFixed(4)}`;
+      const sensorStr = (m.sensor.opacity * sensorFade).toFixed(4);
+      if (dc.sensorOpacity !== sensorStr) {
+        svgSensor.current.style.opacity = sensorStr;
+        dc.sensorOpacity = sensorStr;
+      }
     }
   }, []);
 
@@ -904,7 +1053,7 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
     // 3x), and the browser then draws the content a fraction of a pixel off the grid, its edges
     // half-covered. Each slot is moved by the constant that puts its resting position on the grid:
     // at rest it is crisp, in motion it moves as before (round 23).
-    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+    const dpr = dprRef.current;
     const toGrid = (v: number) => Math.round(v * dpr) / dpr - v;
     // At rest a slot's offset is put on the grid when it is within `gridSnap` of it (a region's
     // follow shift, then 0). In motion it is written as computed.
@@ -976,7 +1125,7 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
       };
       if (!sink) {
         if (kind !== "expanded") {
-          map.root.style.clipPath = clipPath;
+          setCachedStyle(map.root, "clipPath", clipPath);
           writeBlur(map.root, 0);
         }
       }
@@ -1059,16 +1208,20 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
         const d = blend(name, base);
         if (!d) return;
         const wide = copies ? d.skirt : 0;
-        element.style.opacity = `${wide > 0 ? d.opacity * (1 - wide * dim) : d.opacity}`;
-        element.style.filter = d.blur > 0.01 ? `blur(${d.blur.toFixed(2)}px)` : "none";
-        element.style.transform = `translate(${d.x}px, ${d.y}px) scale(${d.sx}, ${d.sy})`;
-        element.style.willChange = layerHint(d === base && pres >= 1 && s === 1 && stretch === 1 && blur <= 0.01);
+        const nextOpacity = `${wide > 0 ? d.opacity * (1 - wide * dim) : d.opacity}`;
+        const nextFilter = d.blur > 0.01 ? `blur(${d.blur.toFixed(2)}px)` : "none";
+        const nextTransform = `translate(${d.x}px, ${d.y}px) scale(${d.sx}, ${d.sy})`;
+        const nextWillChange = layerHint(d === base && pres >= 1 && s === 1 && stretch === 1 && blur <= 0.01);
+        setCachedStyle(element, "opacity", nextOpacity);
+        setCachedStyle(element, "filter", nextFilter);
+        setCachedStyle(element, "transform", nextTransform);
+        setCachedStyle(element, "willChange", nextWillChange);
         const echo = skirt && parent && wide > 0 ? echoes.echo(element, parent, false, []) : null;
         if (skirt && echo) {
           // The copy draws where the slot does, under its band clip (copied below once written).
-          echo.node.style.opacity = `${d.opacity * wide}`;
-          echo.node.style.filter = `blur(${skirtBlur(skirt, d.sy).toFixed(2)}px)`;
-          echo.node.style.transform = element.style.transform;
+          setCachedStyle(echo.node, "opacity", `${d.opacity * wide}`);
+          setCachedStyle(echo.node, "filter", `blur(${skirtBlur(skirt, d.sy).toFixed(2)}px)`);
+          setCachedStyle(echo.node, "transform", nextTransform);
         }
         if (band) {
           // The clip applies after the blur, in the slot's own units (scaled about its centre), so
@@ -1353,8 +1506,8 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
           const ex = settle(rest ? box.x + toGrid(restBox.x) : box.x);
           const ey = settle(rest ? box.y + toGrid(restBox.y) : box.y);
           if (map.expanded && !sink) {
-            map.expanded.style.transform = `translate(${ex}px, ${ey}px)`;
-            map.expanded.style.willChange = layerHint(p >= 1 && k === 1);
+            setCachedStyle(map.expanded, "transform", `translate(${ex}px, ${ey}px)`);
+            setCachedStyle(map.expanded, "willChange", layerHint(p >= 1 && k === 1));
           }
           // iOS blurs the expanded view as one layer, after its content clip: the clip's cut softens
           // with the rest (expand-t1 140: the incoming square ramps off where the clip crosses it,
@@ -1372,7 +1525,7 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
           const shared = sharedBase.blur;
           const rootDrawn = blend("root", sharedBase);
           if (rootDrawn) {
-            map.root.style.clipPath = "none";
+            setCachedStyle(map.root, "clipPath", "none");
             writeBlur(map.root, rootDrawn.blur);
           }
           // Coming in, the clip may follow the content rather than the outline (`clipFollow`). A leaving
@@ -1385,10 +1538,13 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
           const followDrawn = map.expandedClip ? blend("expandedClip", followBase) : null;
           if (map.expandedClip && followDrawn) {
             const clipFollow = followDrawn === followBase ? follows : rest && paths.pill ? clamp01(followDrawn.follow) : 0;
-            map.expandedClip.style.clipPath =
+            setCachedStyle(
+              map.expandedClip,
+              "clipPath",
               clipFollow > 0
                 ? `path("${followingClip(box, pill.radius, restBox, rest?.radius ?? pill.radius, m.contentClip.radius, clipFollow)} ${paths.bubbleClip}")`
-                : clipPath;
+                : clipPath,
+            );
           }
           // Gate expanded region visibility smoothly by available animated height so entering or
           // leaving content never shows when the shape is too compressed vertically.
@@ -1441,9 +1597,10 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
             if (!d) continue;
             const wide = d.skirt;
             const shift = `translate(${d.x}px, ${d.y}px)`;
-            element.style.opacity = `${wide > 0 ? d.opacity * (1 - wide * dim) : d.opacity}`;
+            const regionTransform = d.lift > 0.005 ? `${shift} translate(0px, ${(-d.lift).toFixed(2)}px) scale(${d.sy})` : `${shift} scale(${d.sy})`;
+            setCachedStyle(element, "opacity", `${wide > 0 ? d.opacity * (1 - wide * dim) : d.opacity}`);
             writeBlur(element, d.blur);
-            element.style.transform = d.lift > 0.005 ? `${shift} translate(0px, ${(-d.lift).toFixed(2)}px) scale(${d.sy})` : `${shift} scale(${d.sy})`;
+            setCachedStyle(element, "transform", regionTransform);
             if (wide > 0) skirted.push({ element, opacity: d.opacity * wide });
           }
           // One copy of the clipped view draws every region's wide part: the copy's own clip, then
@@ -1480,7 +1637,7 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
       // since what it hides now it shows again as it comes in.
       const hidden = presenceGone && (!entering || drawnMax <= 0.001);
       if (drawn) drawn.shown = !hidden;
-      else map.root.style.visibility = hidden ? "hidden" : "visible";
+      else setCachedStyle(map.root, "visibility", hidden ? "hidden" : "visible");
     }
     if (!sink) echoes.end();
   }, []);
@@ -1497,10 +1654,10 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
     const { metrics: m } = live.current;
     const width = islandScreenWidth(stageWidthRef.current, m);
     const t = nowMs / 1000;
-    const frame = frameAt(anim, t, width, m);
+    const frame = frameAt(anim, t, width, m, !sink);
     const { paths } = frame;
     const clipPath = paths.pill ? `path("${paths.clip}")` : "none";
-    if (!sink) drawShape(frame, t, clipPath);
+    if (!sink) drawShape(frame, t, still, width);
     drawLayers(frame, t, width, clipPath, still, sink);
   }, [drawShape, drawLayers]);
 
@@ -1637,7 +1794,7 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
   );
 
   /** Measures the current layer, works out where the shape is heading, and retargets the springs. */
-  const retarget = useCallback(() => {
+  const retarget = useCallback((forceMeasure = false) => {
     const anim = shape.current;
     if (!anim) return;
     const p = live.current;
@@ -1649,59 +1806,78 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
     const shownBefore = keyChanging
       ? ([sample(changedAt, true), sample(changedAt - speedStep * 1000, true), sample(changedAt - 2 * speedStep * 1000, true)] as const)
       : null;
-    const map = slots.current.get(p.contentKey) ?? {};
-    const hasSplit = map.splitAttachedLeading !== undefined;
-    // Sub-pixel widths come back with float noise through the slot's transform. A layer keeps its
-    // last width unless the content really changed, or every re-render would retarget the shape.
-    const before = widths.current.get(p.contentKey);
-    const stable = (next: number, previous: number | undefined) =>
-      previous !== undefined && Math.abs(next - previous) < 0.05 ? previous : next;
-    const measure: ContentMeasure = {
-      leading: stable(contentWidth(map.leading), before?.leading),
-      trailing: stable(contentWidth(map.trailing), before?.trailing),
-      attached: stable(contentWidth(map.attached), before?.attached),
-      detached: stable(contentWidth(map.detached), before?.detached),
-      split: hasSplit
-        ? {
-            attached: {
-              leading: stable(contentWidth(map.splitAttachedLeading), before?.split?.attached.leading),
-              trailing: stable(contentWidth(map.splitAttachedTrailing), before?.split?.attached.trailing),
-            },
-            detached: {
-              leading: stable(contentWidth(map.splitDetachedLeading), before?.split?.detached.leading),
-              trailing: stable(naturalWidth(map.splitDetachedTrailing), before?.split?.detached.trailing),
-            },
-          }
-        : null,
-      // The used height, fractional and untransformed: offsetHeight rounds to whole pixels, which
-      // left W's two-line expanded view 0.33 pt taller than the simulator (107.51 against 107.18).
-      expandedHeight: usedHeight(map.expandedInner),
-    };
-    const splitShape = splitLayout(measure, m);
-    if (splitShape && measure.split) {
-      // The bubble keeps its width; trailing content wider than its room is cut to fit.
-      const room = bubbleTrailing(measure.split.detached, splitShape.bubbleRight - splitShape.bubbleLeft, m).room;
-      fitSlot(map.splitDetachedTrailing, measure.split.detached.trailing, room);
-    }
-    widths.current.set(p.contentKey, {
-      leading: measure.leading,
-      trailing: measure.trailing,
-      attached: measure.attached,
-      detached: measure.detached,
-      split: measure.split,
-      useSplit: splitShape !== null,
-      regions:
-        p.presentation.kind === "expanded"
-          ? {
-              leading: regionCentre(map.expandedLeading),
-              center: regionCentre(map.expandedCenter),
-              trailing: regionCentre(map.expandedTrailing),
-              bottom: regionCentre(map.expandedBottom),
-            }
-          : noRegions,
-    });
-
     const width = islandScreenWidth(stageWidthRef.current, m);
+    const mc = measureCache.current;
+    const canReuseMeasure =
+      !forceMeasure &&
+      mc !== null &&
+      mc.key === p.contentKey &&
+      mc.presentation === p.presentation &&
+      mc.width === width &&
+      widths.current.has(p.contentKey);
+
+    let measure: ContentMeasure;
+    if (canReuseMeasure) {
+      measure = mc.measure;
+    } else {
+      const map = slots.current.get(p.contentKey) ?? {};
+      const hasSplit = map.splitAttachedLeading !== undefined;
+      // Sub-pixel widths come back with float noise through the slot's transform. A layer keeps its
+      // last width unless the content really changed, or every re-render would retarget the shape.
+      const before = widths.current.get(p.contentKey);
+      const stable = (next: number, previous: number | undefined) =>
+        previous !== undefined && Math.abs(next - previous) < 0.05 ? previous : next;
+      measure = {
+        leading: stable(contentWidth(map.leading), before?.leading),
+        trailing: stable(contentWidth(map.trailing), before?.trailing),
+        attached: stable(contentWidth(map.attached), before?.attached),
+        detached: stable(contentWidth(map.detached), before?.detached),
+        split: hasSplit
+          ? {
+              attached: {
+                leading: stable(contentWidth(map.splitAttachedLeading), before?.split?.attached.leading),
+                trailing: stable(contentWidth(map.splitAttachedTrailing), before?.split?.attached.trailing),
+              },
+              detached: {
+                leading: stable(contentWidth(map.splitDetachedLeading), before?.split?.detached.leading),
+                trailing: stable(naturalWidth(map.splitDetachedTrailing), before?.split?.detached.trailing),
+              },
+            }
+          : null,
+        // The used height, fractional and untransformed: offsetHeight rounds to whole pixels.
+        expandedHeight: usedHeight(map.expandedInner),
+      };
+      const splitShape = splitLayout(measure, m);
+      if (splitShape && measure.split) {
+        // The bubble keeps its width; trailing content wider than its room is cut to fit.
+        const room = bubbleTrailing(measure.split.detached, splitShape.bubbleRight - splitShape.bubbleLeft, m).room;
+        fitSlot(map.splitDetachedTrailing, measure.split.detached.trailing, room);
+      }
+      widths.current.set(p.contentKey, {
+        leading: measure.leading,
+        trailing: measure.trailing,
+        attached: measure.attached,
+        detached: measure.detached,
+        split: measure.split,
+        useSplit: splitShape !== null,
+        regions:
+          p.presentation.kind === "expanded"
+            ? {
+                leading: regionCentre(map.expandedLeading),
+                center: regionCentre(map.expandedCenter),
+                trailing: regionCentre(map.expandedTrailing),
+                bottom: regionCentre(map.expandedBottom),
+              }
+            : noRegions,
+      });
+      measureCache.current = {
+        key: p.contentKey,
+        presentation: p.presentation,
+        width,
+        measure,
+      };
+    }
+
     const target = shapeTarget(p.presentation.kind, measure, width, m);
     const prev = last.current;
     const first = prev.key === null;
@@ -2035,9 +2211,13 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
+    dprRef.current = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
     setContainerWidth(element.clientWidth);
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setContainerWidth(element.clientWidth));
+    const observer = new ResizeObserver(() => {
+      dprRef.current = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+      setContainerWidth(element.clientWidth);
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -2059,7 +2239,7 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
       map?.splitDetachedTrailing,
     ].filter((el): el is HTMLElement => el !== undefined);
     if (observed.length === 0) return;
-    const observer = new ResizeObserver(() => retarget());
+    const observer = new ResizeObserver(() => retarget(true));
     for (const element of observed) observer.observe(element);
     return () => observer.disconnect();
   }, [contentKey, retarget]);
@@ -2101,8 +2281,6 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
 
   const layers: Layer[] = [...visibleLeaving, { key: contentKey, presentation }];
 
-  const grainLevels = metrics.expanded.shadow.grain.levels;
-  const grainFull = metrics.expanded.shadow.grain.full;
   return (
     <div
       ref={setRoot}
@@ -2135,7 +2313,7 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
           marginLeft: -stageWidth / 2,
         }}
       >
-        {/* The shadow in Apple's WebKit (`placeShadow`); hidden elsewhere. */}
+        {/* Composited CSS shadow layers animated purely via transform & opacity */}
         <div ref={shadowPill} aria-hidden="true" style={shadowBox} />
         <div ref={shadowBubble} aria-hidden="true" style={shadowBox} />
         <svg
@@ -2145,66 +2323,8 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
           height={stageHeight}
           viewBox={`0 0 ${stageWidth} ${stageHeight}`}
           shapeRendering="geometricPrecision"
-          style={{ position: "absolute", inset: 0, overflow: "visible" }}
+          style={{ position: "absolute", inset: 0, overflow: "visible", contain: "layout style" }}
         >
-          {/*
-            The shadow: a key layer and a broad, faint tail, each the shape's alpha blurred,
-            moved down and scaled by a per-frame slope, merged under the shape. No single CSS
-            drop-shadow matched the simulator's falloff (Chrome's large blur is not quite
-            Gaussian); see `metrics.expanded.shadow`.
-          */}
-          <defs>
-            <filter
-              id={filterId}
-              filterUnits="userSpaceOnUse"
-              x={-300}
-              y={-300}
-              width={stageWidth + 600}
-              height={stageHeight + 600}
-              colorInterpolationFilters="sRGB"
-            >
-              <feGaussianBlur in="SourceAlpha" stdDeviation={blurDeviation(metrics.expanded.shadow)} result="keyBlur" />
-              <feOffset in="keyBlur" dx={0} dy={metrics.expanded.shadow.offsetY} result="keyMoved" />
-              <feComponentTransfer in="keyMoved" result="key">
-                <feFuncA ref={shadowKey} type="linear" slope={0} />
-              </feComponentTransfer>
-              <feGaussianBlur in="SourceAlpha" stdDeviation={blurDeviation(metrics.expanded.shadow.tail)} result="tailBlur" />
-              <feOffset in="tailBlur" dx={0} dy={metrics.expanded.shadow.tail.offsetY} result="tailMoved" />
-              <feComponentTransfer in="tailMoved" result="tail">
-                <feFuncA ref={shadowTail} type="linear" slope={0} />
-              </feComponentTransfer>
-              <feMerge result="shade">
-                <feMergeNode in="tail" />
-                <feMergeNode in="key" />
-              </feMerge>
-              {grain && grainLevels > 0 ? (
-                <>
-                  {/*
-                    The grain (`expanded.shadow.grain`): shade + g x (noise - 1/2) x levels / 255,
-                    g the shade's alpha over `full`, capped at 1. Filter results are clamped to
-                    0..1, so the half is taken off after the noise is added, never before.
-                  */}
-                  <feImage href={grain.href} x={0} y={0} width={grain.size} height={grain.size} preserveAspectRatio="none" result="grainTile" />
-                  <feTile in="grainTile" result="grainNoise" />
-                  <feComponentTransfer in="shade" result="grainGate">
-                    <feFuncA type="linear" slope={1 / Math.max(1e-4, grainFull)} />
-                  </feComponentTransfer>
-                  <feComposite in="grainGate" in2="grainNoise" operator="arithmetic" k1={1} k2={0} k3={0} k4={0} result="grainScaled" />
-                  <feComposite in="shade" in2="grainScaled" operator="arithmetic" k1={0} k2={1} k3={grainLevels / 255} k4={0} result="shadeRaised" />
-                  <feComposite in="shadeRaised" in2="grainGate" operator="arithmetic" k1={0} k2={1} k3={-grainLevels / 510} k4={0} result="shadeGrain" />
-                  <feMerge>
-                    <feMergeNode in="shadeGrain" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </>
-              ) : (
-                <feMerge>
-                  <feMergeNode in="shade" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              )}
-            </filter>
-          </defs>
           {/* Keyline strokes under the fills: only their outer half shows, outside the black edge. */}
           <g fill="none" stroke="#fff" strokeWidth={metrics.keyline.width * 2} strokeOpacity={0} strokeLinejoin="round">
             <path ref={kPill} d={initialPaths.pill} />
@@ -2265,8 +2385,9 @@ export const IslandSurface = (props: IslandSurfaceProps) => {
           {layers.map((layer) => (
             <IslandLayer
               key={layer.key}
+              layerKey={layer.key}
               presentation={layer.presentation}
-              register={(slot, element) => register(layer.key, slot, element)}
+              registerSlot={register}
               metrics={metrics}
               expandedWidth={expandedWidth}
               leaving={layer.key !== contentKey}

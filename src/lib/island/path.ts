@@ -1,4 +1,4 @@
-const fmt = (n: number) => (Math.round(n * 1000) / 1000).toString();
+const fmt = (n: number) => `${Math.round(n * 1000) / 1000}`;
 
 /** Corner shape: semi-axes along the horizontal and vertical edges, and the superellipse exponent. */
 export interface CornerShape {
@@ -36,10 +36,34 @@ const edgeEase = (r: number, smoothing: number, room: number): EdgeEase => {
   return { p, a: 2 * b, b, along, across };
 };
 
-interface Vec {
-  x: number;
-  y: number;
-}
+const cornerSeg = (
+  kx: number,
+  ky: number,
+  ux: number,
+  uy: number,
+  vx: number,
+  vy: number,
+  inc: EdgeEase,
+  out: EdgeEase,
+  rc: number,
+): string => {
+  const arcR = fmt(rc);
+  const p1 = `${fmt(kx + ux * inc.p)} ${fmt(ky + uy * inc.p)}`;
+  const c1x = fmt(kx + ux * (inc.p - inc.a));
+  const c1y = fmt(ky + uy * (inc.p - inc.a));
+  const c2x = fmt(kx + ux * (inc.p - inc.a - inc.b));
+  const c2y = fmt(ky + uy * (inc.p - inc.a - inc.b));
+  const a1x = fmt(kx + ux * inc.along + vx * inc.across);
+  const a1y = fmt(ky + uy * inc.along + vy * inc.across);
+  const a2x = fmt(kx + vx * out.along + ux * out.across);
+  const a2y = fmt(ky + vy * out.along + uy * out.across);
+  const c3x = fmt(kx + vx * (out.p - out.a - out.b));
+  const c3y = fmt(ky + vy * (out.p - out.a - out.b));
+  const c4x = fmt(kx + vx * (out.p - out.a));
+  const c4y = fmt(ky + vy * (out.p - out.a));
+  const p2 = `${fmt(kx + vx * out.p)} ${fmt(ky + vy * out.p)}`;
+  return `L ${p1} C ${c1x} ${c1y} ${c2x} ${c2y} ${a1x} ${a1y} A ${arcR} ${arcR} 0 0 1 ${a2x} ${a2y} C ${c3x} ${c3y} ${c4x} ${c4y} ${p2} `;
+};
 
 /**
  * A rectangle with continuous corners of radius `r`, drawn clockwise from the top edge. `r` clamps
@@ -58,21 +82,14 @@ export const continuousRectPath = (x: number, y: number, width: number, height: 
   const down = edgeEase(r, smoothing, h / 2);
   const acrossL = rl === r ? across : edgeEase(rl, smoothing, w / 2);
   const downL = rl === r ? down : edgeEase(rl, smoothing, h / 2);
-  const pt = (k: Vec, u: Vec, du: number, v: Vec, dv: number) => `${fmt(k.x + u.x * du + v.x * dv)} ${fmt(k.y + u.y * du + v.y * dv)}`;
-  // `u` points back along the edge the path arrives on, `v` along the edge it leaves on.
-  const corner = (k: Vec, u: Vec, v: Vec, inc: EdgeEase, out: EdgeEase, rc: number) =>
-    `L ${pt(k, u, inc.p, v, 0)} ` +
-    `C ${pt(k, u, inc.p - inc.a, v, 0)} ${pt(k, u, inc.p - inc.a - inc.b, v, 0)} ${pt(k, u, inc.along, v, inc.across)} ` +
-    `A ${fmt(rc)} ${fmt(rc)} 0 0 1 ${pt(k, v, out.along, u, out.across)} ` +
-    `C ${pt(k, v, out.p - out.a - out.b, u, 0)} ${pt(k, v, out.p - out.a, u, 0)} ${pt(k, v, out.p, u, 0)} `;
   const right = x + w;
   const bottom = y + h;
   return (
     `M ${fmt(x + acrossL.p)} ${fmt(y)} ` +
-    corner({ x: right, y }, { x: -1, y: 0 }, { x: 0, y: 1 }, across, down, r) +
-    corner({ x: right, y: bottom }, { x: 0, y: -1 }, { x: -1, y: 0 }, down, across, r) +
-    corner({ x, y: bottom }, { x: 1, y: 0 }, { x: 0, y: -1 }, acrossL, downL, rl) +
-    corner({ x, y }, { x: 0, y: 1 }, { x: 1, y: 0 }, downL, acrossL, rl) +
+    cornerSeg(right, y, -1, 0, 0, 1, across, down, r) +
+    cornerSeg(right, bottom, 0, -1, -1, 0, down, across, r) +
+    cornerSeg(x, bottom, 1, 0, 0, -1, acrossL, downL, rl) +
+    cornerSeg(x, y, 0, 1, 1, 0, downL, acrossL, rl) +
     "Z"
   );
 };

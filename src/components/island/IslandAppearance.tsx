@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import { type KeyboardEvent, memo, useCallback } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { type AppearanceMode, useAppearance } from '@/features/appearance/AppearanceProvider';
 import { useFeedback } from '@/features/feedback/FeedbackContext';
@@ -9,32 +9,38 @@ const OPTIONS: readonly { mode: AppearanceMode; label: string; Icon: typeof Moni
   { mode: 'dark', label: 'Dark', Icon: Moon },
 ];
 
-export function IslandAppearance() {
+export const IslandAppearance = memo(function IslandAppearance() {
   const { mode, setMode } = useAppearance();
   const { notify } = useFeedback();
   const activeIndex = OPTIONS.findIndex((opt) => opt.mode === mode);
 
-  const selectMode = (nextMode: AppearanceMode, label: string) => {
-    setMode(nextMode);
-    notify(label, 'info', 1800);
-  };
+  const selectMode = useCallback(
+    (nextMode: AppearanceMode, label: string) => {
+      setMode(nextMode);
+      notify(label, 'info', 1800);
+    },
+    [notify, setMode],
+  );
 
-  const handleKeyDown = (index: number, event: KeyboardEvent<HTMLButtonElement>) => {
-    let nextIndex: number | null = null;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      nextIndex = (index + 1) % OPTIONS.length;
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      nextIndex = (index - 1 + OPTIONS.length) % OPTIONS.length;
-    }
-    if (nextIndex !== null) {
-      event.preventDefault();
-      const target = OPTIONS[nextIndex];
-      selectMode(target.mode, target.label);
-      const group = event.currentTarget.parentElement;
-      const buttons = group?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
-      buttons?.[nextIndex]?.focus();
-    }
-  };
+  const handleKeyDown = useCallback(
+    (index: number, event: KeyboardEvent<HTMLButtonElement>) => {
+      let nextIndex: number | null = null;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        nextIndex = (index + 1) % OPTIONS.length;
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        nextIndex = (index - 1 + OPTIONS.length) % OPTIONS.length;
+      }
+      if (nextIndex !== null) {
+        event.preventDefault();
+        const target = OPTIONS[nextIndex];
+        selectMode(target.mode, target.label);
+        const group = event.currentTarget.parentElement;
+        const buttons = group?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+        buttons?.[nextIndex]?.focus();
+      }
+    },
+    [selectMode],
+  );
 
   return (
     <div
@@ -67,4 +73,4 @@ export function IslandAppearance() {
       })}
     </div>
   );
-}
+});

@@ -11,16 +11,25 @@ export const isAppleWebKit = (): boolean => {
   return cached;
 };
 
+const filterCache = new WeakMap<HTMLElement, string>();
+const willChangeCache = new WeakMap<HTMLElement, string>();
+
 /**
  * Writes a CSS blur in px (none at or under 0.01). In Apple's WebKit the element is made its own
- * layer while it is blurred and released once sharp, so small radii draw as asked (see above).
- * `holdLayer` keeps the layer while the blur is 0, for an element that blurs again and again (a
- * turning digit): building a filter layer costs Safari two to three frames, so building them per
- * turn stalled every digit roll (round q2: 27 to 63 ms on the turn's second frame, every second
- * on a running timer). Elsewhere it writes the filter alone, as before.
+ * layer while it is blurred and released once sharp, so small radii draw as asked.
  */
 export const writeBlur = (element: HTMLElement, px: number, holdLayer = false) => {
   const on = px > 0.01;
-  element.style.filter = on ? `blur(${px.toFixed(2)}px)` : "none";
-  if (isAppleWebKit()) element.style.willChange = on || holdLayer ? "filter" : "auto";
+  const filter = on ? `blur(${px.toFixed(2)}px)` : "none";
+  if (filterCache.get(element) !== filter) {
+    filterCache.set(element, filter);
+    element.style.filter = filter;
+  }
+  if (isAppleWebKit()) {
+    const wc = on || holdLayer ? "filter" : "auto";
+    if (willChangeCache.get(element) !== wc) {
+      willChangeCache.set(element, wc);
+      element.style.willChange = wc;
+    }
+  }
 };

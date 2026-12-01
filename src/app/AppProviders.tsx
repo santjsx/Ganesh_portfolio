@@ -30,10 +30,22 @@ export function AppProviders({ children }: { children: ReactNode }) {
     [],
   );
 
+  const islandMotion = useMemo(
+    () => ({
+      blurSkirt: {
+        width: 13.3,
+        gain: 0,
+        max: 0,
+        floor: 0,
+      },
+    }),
+    [],
+  );
+
   return (
     <AppearanceProvider>
       <FeedbackProvider>
-        <IslandProvider metrics={islandMetrics} reducedMotion="user" devtools={false}>
+        <IslandProvider metrics={islandMetrics} motion={islandMotion} reducedMotion="user" devtools={false}>
           {children}
         </IslandProvider>
       </FeedbackProvider>

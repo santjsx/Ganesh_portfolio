@@ -29,6 +29,21 @@ export const useIslandActions = (): IslandApi => {
   return context.store.api;
 };
 
+/**
+ * Narrow subscription returning only whether any activity is currently expanded.
+ * Avoids re-rendering on press/release or non-expansion store changes.
+ */
+export const useIslandExpanded = (): boolean => {
+  const context = useIslandContext();
+  if (!context) throw new Error("islandcn: useIslandExpanded() must be called inside <IslandProvider>.");
+  const { store } = context;
+  return useSyncExternalStore(
+    store.subscribe,
+    () => store.getSnapshot().expanded !== null,
+    () => false,
+  );
+};
+
 /** Whether the island runs reduced motion: the provider's `reducedMotion` setting resolved against the system's. */
 export const useIslandReducedMotion = (): boolean => {
   const context = useIslandContext();
