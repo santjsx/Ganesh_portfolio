@@ -1,0 +1,393 @@
+/* ==========================================================================
+   SIGNATURE DYNAMIC ISLAND NAVIGATION & APPEARANCE SEGMENTED CONTROL
+   ========================================================================== */
+
+.island-anchor {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(400px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.island-shell {
+  pointer-events: auto;
+  width: auto;
+  max-width: 100%;
+  background-color: var(--island-bg-solid);
+  border: 1px solid var(--island-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--island-shadow);
+  overflow: hidden;
+  transition:
+    width var(--duration-island) var(--ease-out),
+    box-shadow var(--duration-island) var(--ease-out),
+    border-color var(--duration-state) var(--ease-standard),
+    background-color var(--duration-state) var(--ease-standard);
+}
+
+@supports (backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px)) {
+  .island-shell {
+    background-color: var(--island-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .island-shell {
+    background-color: var(--island-bg-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.island-anchor.is-expanded .island-shell {
+  width: 100%;
+  box-shadow: var(--island-panel-shadow);
+}
+
+/* Compact Top Pill Row */
+.island-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: 4px 6px 4px 8px;
+}
+
+.island-identity-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  transition: background-color var(--duration-hover) var(--ease-standard);
+}
+
+.island-identity-btn:hover {
+  background-color: var(--bg-secondary);
+}
+
+.island-monogram {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.island-status-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 82px;
+  max-width: 170px;
+}
+
+.island-section-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity var(--duration-state) var(--ease-standard);
+}
+
+.island-section-label.is-swapping {
+  opacity: 0;
+}
+
+/* Temporary Feedback State Inside the Island */
+.island-toast-pill {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.island-shell.has-notice .island-section-label {
+  display: none;
+}
+
+.island-shell.has-notice .island-toast-pill {
+  display: inline-flex;
+}
+
+.island-notice-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--status-ok);
+  flex-shrink: 0;
+}
+
+.island-shell[data-notice-type="info"] .island-notice-icon {
+  color: var(--accent);
+}
+
+.island-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.island-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover) var(--ease-standard),
+    color var(--duration-hover) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.island-icon-btn:hover {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.island-icon-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 359px) {
+  .island-theme-quick {
+    display: none;
+  }
+
+  .island-status-wrap {
+    min-width: 64px;
+  }
+}
+
+.island-chevron {
+  transition: transform var(--duration-panel) var(--ease-out);
+}
+
+.island-anchor.is-expanded .island-chevron {
+  transform: rotate(180deg);
+}
+
+/* Expandable Panel (Grid row reveal for zero layout shift on page) */
+.island-panel-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-island) var(--ease-out);
+}
+
+.island-anchor.is-expanded .island-panel-wrap {
+  grid-template-rows: 1fr;
+}
+
+.island-panel-inner {
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-state) var(--ease-standard),
+    visibility var(--duration-state) var(--ease-standard);
+}
+
+.island-anchor.is-expanded .island-panel-inner {
+  opacity: 1;
+  visibility: visible;
+}
+
+.island-panel-content {
+  padding: 6px 10px 12px;
+  border-top: 1px solid var(--separator);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Navigation Links inside Expanded Island */
+.island-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.island-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--duration-hover) var(--ease-standard),
+    color var(--duration-hover) var(--ease-standard);
+}
+
+.island-nav-link:hover {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.island-nav-link[aria-current="location"] {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.island-nav-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.island-nav-check {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  opacity: 0;
+  transition: opacity var(--duration-hover) var(--ease-standard);
+}
+
+.island-nav-link[aria-current="location"] .island-nav-check {
+  opacity: 1;
+}
+
+/* iOS-Inspired Segmented Control for Appearance */
+.appearance-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--separator);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appearance-caption {
+  padding-inline: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.segmented-control {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--separator);
+}
+
+.segmented-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 9px;
+  background-color: var(--bg-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform var(--duration-state) var(--ease-spring);
+  pointer-events: none;
+}
+
+.segmented-control[data-active-index="0"] .segmented-thumb {
+  transform: translateX(0%);
+}
+
+.segmented-control[data-active-index="1"] .segmented-thumb {
+  transform: translateX(100%);
+}
+
+.segmented-control[data-active-index="2"] .segmented-thumb {
+  transform: translateX(200%);
+}
+
+.segmented-option {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 9px;
+  transition: color var(--duration-hover) var(--ease-standard);
+}
+
+.segmented-option[aria-checked="true"] {
+  color: var(--text-primary);
+}
+
+/* Quick Utility Row */
+.island-utility-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.island-utility-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--separator);
+  background-color: var(--bg-surface);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.island-utility-btn:hover {
+  background-color: var(--bg-secondary);
+}
+
+.island-utility-btn:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 319px) {
+  .island-utility-row {
+    grid-template-columns: 1fr;
+  }
+}

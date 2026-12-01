@@ -1,12 +1,12 @@
 /**
- * UTILITIES MODULE
- * Centralized focus trapping, scroll locking, Lenis coordination, and clipboard utilities.
+ * SHARED UTILITIES
+ * Focus trapping, scroll locking, Lenis reference, and resilient clipboard copying.
  */
 (function (root) {
   'use strict';
 
   let lenisInstance = null;
-  const scrollHandlers = [];
+  const scrollListeners = [];
 
   function setLenis(instance) {
     lenisInstance = instance;
@@ -16,36 +16,30 @@
     return lenisInstance;
   }
 
-  function registerScrollHandler(fn) {
+  function registerScrollListener(fn) {
     if (typeof fn === 'function') {
-      scrollHandlers.push(fn);
+      scrollListeners.push(fn);
     }
   }
 
-  function getScrollHandlers() {
-    return scrollHandlers;
+  function notifyScrollListeners() {
+    for (let i = 0; i < scrollListeners.length; i++) {
+      scrollListeners[i]();
+    }
   }
 
-  function getOpenOverlays() {
-    return Array.from(document.querySelectorAll('.overlay-sheet.is-open'));
-  }
-
-  function syncScrollLock() {
-    const hasOpen = getOpenOverlays().length > 0;
-    document.body.style.overflow = hasOpen ? 'hidden' : '';
+  function syncScrollLock(locked) {
+    document.body.style.overflow = locked ? 'hidden' : '';
     if (lenisInstance) {
-      if (hasOpen) lenisInstance.stop();
+      if (locked) lenisInstance.stop();
       else lenisInstance.start();
     }
   }
 
-  function trapFocusInOverlay(e) {
-    if (e.key !== 'Tab') return;
-    const openSheets = getOpenOverlays();
-    if (!openSheets.length) return;
-    const activeSheet = openSheets[openSheets.length - 1];
+  function trapFocus(container, e) {
+    if (e.key !== 'Tab' || !container) return;
     const focusable = Array.from(
-      activeSheet.querySelectorAll(
+      container.querySelectorAll(
         'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
     ).filter((el) => el.offsetParent !== null);
@@ -63,7 +57,7 @@
     }
   }
 
-  function copyReliable(text) {
+  function copyWithTextarea(text) {
     try {
       const area = document.createElement('textarea');
       area.value = text;
@@ -76,23 +70,35 @@
       document.body.appendChild(area);
       area.focus({ preventScroll: true });
       area.select();
+      area.setSelectionRange(0, text.length);
       const ok = document.execCommand('copy');
       document.body.removeChild(area);
-      return ok;
+      return Boolean(ok);
     } catch (err) {
       return false;
     }
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        return copyWithTextarea(text);
+      }
+    }
+    return copyWithTextarea(text);
   }
 
   root.Portfolio = root.Portfolio || {};
   root.Portfolio.Utils = {
     setLenis,
     getLenis,
-    registerScrollHandler,
-    getScrollHandlers,
-    getOpenOverlays,
+    registerScrollListener,
+    notifyScrollListeners,
     syncScrollLock,
-    trapFocusInOverlay,
-    copyReliable
+    trapFocus,
+    copyText
   };
 })(typeof window !== 'undefined' ? window : this);

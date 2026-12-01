@@ -1,130 +1,202 @@
 /**
- * NAVIGATION & SCROLL MODULE
- * Handles buttery Lenis smooth scroll, floating compact sticky header bar, scroll spy, and smooth anchors.
+ * NAVIGATION, LENIS SMOOTH SCROLL & SUBTLE SECTION ENTRANCE MODULE
+ * - Single Lenis instance on desktop fine-pointer devices only (native scroll on mobile touch)
+ * - Visibility-aware RAF loop (zero CPU when tab hidden)
+ * - Respects prefers-reduced-motion dynamically
+ * - Supports hash links, anchor navigation, and Back to Top
  */
 (function (root) {
   'use strict';
 
-  function scrollToTarget(selector) {
-    const target = selector ? document.querySelector(selector) : null;
-    if (!target) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const utils = root.Portfolio?.Utils;
-    const lenis = utils ? utils.getLenis() : null;
+  let rafId = null;
+  let lenisInstance = null;
 
-    if (lenis && !reducedMotion) {
-      lenis.scrollTo(target, { offset: -74, duration: 1.1 });
-    } else {
-      const top = target.getBoundingClientRect().top + window.scrollY - 74;
-      window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? 'auto' : 'smooth' });
+  function isReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function isCoarsePointer() {
+    return window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  }
+
+  function stopRaf() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
   }
 
-  function initSmoothAnchors() {
-    document.querySelectorAll('[data-scroll-to]').forEach((anchor) => {
-      anchor.addEventListener('click', (e) => {
-        const sel = anchor.getAttribute('data-scroll-to');
-        if (!sel || !document.querySelector(sel)) return;
-        e.preventDefault();
-        scrollToTarget(sel);
-      });
-    });
+  function startRaf() {
+    if (rafId !== null || !lenisInstance || document.visibilityState === 'hidden') return;
+    const tick = (time) => {
+      if (!lenisInstance || document.visibilityState === 'hidden') {
+        rafId = null;
+        return;
+      }
+      lenisInstance.raf(time);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function destroyLenis() {
+    stopRaf();
+    if (lenisInstance) {
+      try {
+        lenisInstance.destroy();
+      } catch (e) {}
+      lenisInstance = null;
+    }
+    const utils = root.Portfolio?.Utils;
+    if (utils) utils.setLenis(null);
   }
 
   function initLenis() {
-    const utils = root.Portfolio?.Utils;
-    if (utils && utils.getLenis()) return;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || typeof window.Lenis !== 'function') return;
+    if (lenisInstance) return;
+    if (isReducedMotion() || isCoarsePointer() || typeof window.Lenis !== 'function') return;
 
     try {
-      const lenis = new window.Lenis({
-        lerp: 0.082,
+      lenisInstance = new window.Lenis({
+        lerp: 0.1,
         wheelMultiplier: 0.95,
-        smoothWheel: true,
-        touchMultiplier: 1.15,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+        smoothWheel: true
       });
 
+      const utils = root.Portfolio?.Utils;
       if (utils) {
-        utils.setLenis(lenis);
-        lenis.on('scroll', () => {
-          utils.getScrollHandlers().forEach((fn) => fn());
+        utils.setLenis(lenisInstance);
+        lenisInstance.on('scroll', () => {
+          utils.notifyScrollListeners();
         });
       }
 
-      const rafLoop = (time) => {
-        if (lenis) lenis.raf(time);
-        requestAnimationFrame(rafLoop);
-      };
-      requestAnimationFrame(rafLoop);
-
-      if (utils) {
-        utils.syncScrollLock();
-      }
+      startRaf();
     } catch (err) {
-      if (utils) utils.setLenis(null);
+      destroyLenis();
     }
   }
 
-  function initStickyBarAndSpy() {
-    const stickyBar = document.getElementById('sticky-bar');
-    const openingEl = document.getElementById('opening');
-    const stickyLinks = Array.from(document.querySelectorAll('.sticky-link[data-section]'));
-    const trackedSections = stickyLinks
-      .map((link) => ({
-        id: link.getAttribute('data-section'),
-        link: link,
-        el: document.getElementById(link.getAttribute('data-section'))
-      }))
-      .filter((item) => item.el);
+  function scrollToTarget(selector) {
+    if (!selector) return;
+    const target = document.querySelector(selector);
+    if (!target) return;
 
-    function updateStickyAndSpy() {
-      if (stickyBar && openingEl) {
-        const threshold = Math.max(220, openingEl.offsetHeight - 70);
-        stickyBar.classList.toggle('is-visible', window.scrollY > threshold);
-      }
+    const offset = selector === '#hero' ? -120 : -80;
+    const reduced = isReducedMotion();
 
-      if (!trackedSections.length) return;
-      const marker = window.scrollY + 180;
-      let activeId = null;
+    if (lenisInstance && !reduced) {
+      lenisInstance.scrollTo(target, { offset: offset, duration: 0.9 });
+    } else {
+      const top = selector === '#hero' ? 0 : Math.max(0, target.getBoundingClientRect().top + window.scrollY + offset);
+      window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    }
+  }
 
-      for (let i = 0; i < trackedSections.length; i++) {
-        const top = trackedSections[i].el.offsetTop;
-        if (marker >= top) activeId = trackedSections[i].id;
-      }
+  function initAnchors() {
+    document.querySelectorAll('[data-scroll-to]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        const selector = el.getAttribute('data-scroll-to');
+        if (!selector || !document.querySelector(selector)) return;
+        e.preventDefault();
 
-      trackedSections.forEach((item) => {
-        const isActive = item.id === activeId;
-        item.link.classList.toggle('is-active', isActive);
-        if (isActive) item.link.setAttribute('aria-current', 'location');
-        else item.link.removeAttribute('aria-current');
+        const island = root.Portfolio?.Island;
+        if (island && island.isExpanded && island.isExpanded()) {
+          island.setExpanded(false, { restoreFocus: false });
+        }
+
+        scrollToTarget(selector);
+
+        if (history.replaceState && selector.startsWith('#')) {
+          try {
+            history.replaceState(null, '', selector === '#hero' ? window.location.pathname : selector);
+          } catch (err) {}
+        }
+      });
+    });
+
+    const footerTopBtn = document.getElementById('footer-back-top');
+    if (footerTopBtn) {
+      footerTopBtn.addEventListener('click', () => {
+        scrollToTarget('#hero');
+        const island = root.Portfolio?.Island;
+        if (island && island.showNotice) {
+          island.showNotice('Back to top');
+        }
       });
     }
+  }
 
-    const utils = root.Portfolio?.Utils;
-    if (utils) {
-      utils.registerScrollHandler(updateStickyAndSpy);
+  function initRevealSections() {
+    const sections = Array.from(document.querySelectorAll('.reveal-section'));
+    if (!sections.length) return;
+
+    if (isReducedMotion() || typeof IntersectionObserver !== 'function') {
+      return;
     }
 
-    window.addEventListener('scroll', updateStickyAndSpy, { passive: true });
-    window.addEventListener('resize', updateStickyAndSpy, { passive: true });
-    updateStickyAndSpy();
+    document.documentElement.classList.add('motion-enabled');
+    sections.forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        sec.classList.add('is-visible');
+      } else {
+        sec.classList.add('is-pending');
+      }
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('is-pending');
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    sections.forEach((sec) => {
+      if (sec.classList.contains('is-pending')) {
+        observer.observe(sec);
+      }
+    });
   }
 
   function initNavigation() {
-    initSmoothAnchors();
-    initStickyBarAndSpy();
+    initAnchors();
+    initRevealSections();
     initLenis();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        stopRaf();
+      } else {
+        startRaf();
+      }
+    });
+
+    if (window.matchMedia) {
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const onMotionChange = () => {
+        if (motionQuery.matches) {
+          destroyLenis();
+        } else {
+          initLenis();
+        }
+      };
+      if (typeof motionQuery.addEventListener === 'function') {
+        motionQuery.addEventListener('change', onMotionChange);
+      }
+    }
   }
 
   root.Portfolio = root.Portfolio || {};
   root.Portfolio.Navigation = {
-    scrollToTarget,
-    initSmoothAnchors,
+    initNavigation,
     initLenis,
-    initStickyBarAndSpy,
-    initNavigation
+    destroyLenis,
+    scrollToTarget
   };
 })(typeof window !== 'undefined' ? window : this);

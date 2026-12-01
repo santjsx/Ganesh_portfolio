@@ -1,83 +1,46 @@
 /* ==========================================================================
-   ANIMATIONS, KEYFRAMES & REDUCED MOTION PREFERENCES
+   CONTROLLED MOTION & ACCESSIBILITY REDUCED-MOTION OVERRIDES
    ========================================================================== */
 
-/* Zero-Flash Hero Settle (Immediate, Never Hides Content if CDN is slow) */
-@keyframes heroSettle {
-  from {
-    opacity: 0.01;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Subtle, one-time section entrance */
+.reveal-section {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.hero-stagger {
-  animation: heroSettle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+html.motion-enabled .reveal-section.is-pending {
+  opacity: 0.01;
+  transform: translateY(10px);
 }
 
-.hero-stagger:nth-child(2) {
-  animation-delay: 55ms;
-}
-
-.hero-stagger:nth-child(3) {
-  animation-delay: 110ms;
-}
-
-.hero-stagger:nth-child(4) {
-  animation-delay: 165ms;
-}
-
-/* Subtle Breathing Pulse for Available Status Indicator */
-@keyframes statusBreathe {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.60;
-    transform: scale(0.92);
-  }
-}
-
-.status-dot-pulse {
-  animation: statusBreathe 2.6s ease-in-out infinite;
-  transform-origin: center;
-  will-change: transform, opacity;
+html.motion-enabled .reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--duration-reveal) var(--ease-out),
+    transform var(--duration-reveal) var(--ease-out);
 }
 
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
-  .hero-stagger,
-  .status-dot-pulse {
-    animation: none !important;
+  html.motion-enabled .reveal-section.is-pending,
+  html.motion-enabled .reveal-section.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
-  .theme-switch,
-  .theme-switch-knob,
-  .sticky-bar,
-  .sticky-link,
-  .project-stage svg,
-  .project-card,
-  .capability-card,
-  .highlight-strip,
-  .stack-badge,
-  .stack-badge svg,
-  .btn-solid,
-  .btn-soft,
-  .process-body,
-  .process-inner,
-  .process-plus,
-  .mini-card-front,
-  .mini-card-back,
-  .overlay-sheet,
-  .drawer-panel,
-  .dialog-panel,
-  .reader-panel,
-  .toast-bar {
+  .island-shell,
+  .island-panel-wrap,
+  .island-panel-inner,
+  .island-chevron,
+  .island-section-label,
+  .segmented-thumb,
+  .case-overlay,
+  .modal-sheet,
+  .btn,
+  .diagram-node-btn,
+  .diagram-arrow {
     transition: none !important;
-    transform: none !important;
   }
 }

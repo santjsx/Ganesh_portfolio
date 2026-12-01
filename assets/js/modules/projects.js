@@ -1,9 +1,15 @@
 /**
  * PROJECTS MODULE
- * Renders selected project showcase cards with bespoke stages and interactive buttons.
+ * Renders selected backend projects with minimal interactive architecture diagrams.
  */
 (function (root) {
   'use strict';
+
+  const CHECK_ICON = `
+    <svg class="feature-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  `;
 
   function renderProjects() {
     const grid = document.getElementById('projects-grid');
@@ -14,46 +20,36 @@
     grid.innerHTML = data.projects
       .map(
         (proj) => `
-        <article class="project-card bento-surface p-4 sm:p-5 flex flex-col justify-between gap-5">
-          <div class="space-y-5">
-            <button type="button" data-open-case="${proj.id}" class="project-stage w-full text-left block cursor-pointer" aria-label="Open case study for ${proj.title}">
-              ${diagrams ? diagrams.getProjectDiagramSVG(proj.id) : ''}
-            </button>
+        <article class="surface project-card">
+          <div>
+            ${diagrams ? diagrams.renderDiagramHTML(proj) : ''}
 
-            <div class="px-1.5 sm:px-2 space-y-3">
-              <div class="space-y-1.5">
-                <h3 class="font-display font-semibold text-xl tracking-[-0.02em] text-ink">
-                  ${proj.title}
-                </h3>
-                <p class="text-sm text-muted leading-relaxed">
-                  ${proj.subtitle}
-                </p>
-              </div>
+            <div class="project-body">
+              <h3 class="project-title">${proj.title}</h3>
+              <p class="project-desc">${proj.description}</p>
 
-              <ul class="space-y-1.5 pt-1">
-                ${proj.highlights
+              <ul class="project-features">
+                ${proj.features
                   .map(
-                    (item) => `
-                  <li class="flex items-start gap-2.5 text-sm text-ink/85 leading-snug">
-                    <span class="w-1.5 h-1.5 rounded-full bg-subtle mt-2 shrink-0" aria-hidden="true"></span>
-                    <span>${item}</span>
+                    (feat) => `
+                  <li>
+                    ${CHECK_ICON}
+                    <span>${feat}</span>
                   </li>
                 `
                   )
                   .join('')}
               </ul>
 
-              <p class="text-xs font-medium text-muted pt-2 border-t border-line">
-                ${proj.stack.join(', ')}
-              </p>
+              <p class="project-tech">${proj.stack.join(' · ')}</p>
             </div>
           </div>
 
-          <div class="px-1.5 sm:px-2 pt-1 flex flex-wrap items-center gap-2.5">
-            <button type="button" data-open-case="${proj.id}" class="btn-solid">
-              Read Case Study
+          <div class="project-actions">
+            <button type="button" class="btn btn-primary btn-compact" data-open-case="${proj.id}">
+              View Project
             </button>
-            <a href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn-soft">
+            <a href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-compact">
               Source Code
             </a>
           </div>
@@ -61,6 +57,10 @@
       `
       )
       .join('');
+
+    if (diagrams && diagrams.bindDiagramInteractions) {
+      diagrams.bindDiagramInteractions(grid);
+    }
   }
 
   root.Portfolio = root.Portfolio || {};

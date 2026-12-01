@@ -1,185 +1,74 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-theme-mode="system">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>404 — Page Not Found | Ganesh Seshagiri</title>
   <meta name="description" content="The requested page could not be found. Return to Ganesh Seshagiri's backend developer portfolio." />
   <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#F5F5F7" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
-  <!-- Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional" rel="stylesheet" /></noscript>
 
-  <!-- Tailwind CSS Engine -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          maxWidth: {
-            shell: '1040px'
-          },
-          fontFamily: {
-            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif']
-          },
-          colors: {
-            canvas: 'var(--bg-canvas)',
-            surface: 'var(--bg-surface)',
-            elevated: 'var(--bg-elevated)',
-            ink: 'var(--text-primary)',
-            muted: 'var(--text-secondary)',
-            subtle: 'var(--text-tertiary)',
-            line: 'var(--border-subtle)',
-            linestrong: 'var(--border-strong)',
-            status: 'var(--status-green)'
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Zero-Flash Theme Initialization -->
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('gs-norden-theme');
-        if (saved === 'dark' || saved === 'light') {
-          document.documentElement.setAttribute('data-theme', saved);
-        }
+        var saved = localStorage.getItem('gs-portfolio-theme') || localStorage.getItem('gs-norden-theme');
+        var mode = (saved === 'light' || saved === 'dark' || saved === 'system') ? saved : 'system';
+        var resolved = mode === 'system'
+          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : mode;
+        document.documentElement.setAttribute('data-theme-mode', mode);
+        document.documentElement.setAttribute('data-theme', resolved);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#000000' : '#F5F5F7');
       } catch (e) {}
     })();
   </script>
 
-  <!-- Modular Design System Styles -->
-  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/animations.css" />
 </head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<body class="bg-canvas text-ink antialiased min-h-screen flex flex-col justify-between">
-
-  <!-- Accessible Skip to Content Link -->
-  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-ink focus:text-canvas focus:text-sm focus:font-medium">
-    Skip to main content
-  </a>
-
-  <!-- Top Navigation Bar -->
-  <header class="max-w-shell mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-2 text-ink font-display font-semibold text-base tracking-tight hover:opacity-80 transition-opacity">
-      <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="3.2" />
-      </svg>
-      <span>Ganesh Seshagiri</span>
-    </a>
-
-    <div class="flex items-center gap-3">
-      <!-- Theme Switch Button -->
-      <button id="theme-toggle-btn" type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode">
-        <span class="theme-switch-knob"></span>
-      </button>
-
-      <a href="/" class="btn-soft min-h-[36px] px-3.5 text-xs">
-        Return Home
-      </a>
-    </div>
-  </header>
-
-  <!-- Main Bento 404 Presentation -->
-  <main id="main-content" class="max-w-shell mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-16 flex-grow flex items-center justify-center">
-    <div class="bento-surface w-full max-w-2xl p-8 sm:p-12 lg:p-14 text-center sm:text-left relative overflow-hidden">
-      <!-- Background Ambient Architectural Grid -->
-      <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-elevated/40 blur-2xl pointer-events-none" aria-hidden="true"></div>
-
-      <!-- Badge Strip -->
-      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-line text-xs font-medium text-muted mb-6">
-        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-        <span>HTTP 404 • Resource Not Found</span>
+  <main id="main-content" class="portfolio-shell" style="min-height: 100dvh; display: flex; align-items: center; padding-top: var(--space-8);">
+    <section class="surface" style="width: 100%; padding: clamp(24px, 5vw, 40px);">
+      <div class="hero-identity" style="margin-bottom: var(--space-4);">
+        <div class="identity-mark" aria-hidden="true">GS</div>
+        <div>
+          <p class="identity-name">Ganesh Seshagiri</p>
+          <p class="identity-role">HTTP 404</p>
+        </div>
       </div>
 
-      <!-- Main Headline -->
-      <h1 class="font-display font-medium tracking-[-0.03em] text-ink text-3xl sm:text-4xl lg:text-5xl leading-[1.15]">
-        The requested endpoint does not exist.
+      <h1 class="hero-headline" style="font-size: clamp(1.75rem, 4vw, 2.5rem);">
+        Page not found.
       </h1>
 
-      <p class="mt-4 sm:mt-5 text-base sm:text-lg text-muted leading-relaxed max-w-lg">
-        The route or resource you tried to reach is not in the routing table. It may have been moved, renamed, or temporarily unavailable.
+      <p class="hero-summary" style="margin-top: var(--space-3);">
+        The path <code id="missing-path" style="font-family: var(--font-mono); color: var(--text-primary);">/</code> does not exist on this site.
       </p>
 
-      <!-- Technical Route Debug Snippet -->
-      <div class="mt-6 p-4 rounded-2xl bg-surface border border-line text-left font-mono text-xs text-muted overflow-x-auto">
-        <div class="flex items-center justify-between pb-2 mb-2 border-b border-line">
-          <span class="text-subtle">Routing Diagnostics</span>
-          <span class="text-ink">STATUS: 404 NOT_FOUND</span>
-        </div>
-        <p class="truncate"><span class="text-subtle">Path:</span> <span id="debug-path" class="text-ink">/</span></p>
-        <p><span class="text-subtle">Resolution:</span> Cloudflare Pages Edge Fallback</p>
+      <div class="hero-actions">
+        <a href="/" class="btn btn-primary">Return Home</a>
+        <a href="/#projects" class="btn btn-secondary">View Projects</a>
+        <a href="https://github.com/GaneshSeshagiri" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">GitHub</a>
       </div>
-
-      <!-- Action Navigation Buttons -->
-      <div class="mt-8 flex flex-wrap items-center gap-3 justify-center sm:justify-start">
-        <a href="/" class="btn-solid">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M3.5 10L10 3.5L16.5 10M5.5 8.5V16.5H14.5V8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span>Back to Portfolio</span>
-        </a>
-
-        <a href="/#work" class="btn-soft">
-          Explore Projects
-        </a>
-
-        <a href="https://github.com/GaneshSeshagiri" target="_blank" rel="noopener noreferrer" class="btn-soft">
-          GitHub Profile
-        </a>
-      </div>
-    </div>
+    </section>
   </main>
 
-  <!-- Minimal Footer -->
-  <footer class="max-w-shell mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-subtle">
-    <p>&copy; <span id="current-year"></span> Ganesh Seshagiri. Hosted on Cloudflare Pages.</p>
-  </footer>
-
-  <!-- Theme Synchronization Script -->
   <script>
     (function () {
-      var root = document.documentElement;
-      var toggleBtn = document.getElementById('theme-toggle-btn');
-      var pathSlot = document.getElementById('debug-path');
-      var yearSlot = document.getElementById('current-year');
-
-      if (yearSlot) {
-        yearSlot.textContent = new Date().getFullYear();
-      }
-
-      if (pathSlot && window.location) {
-        pathSlot.textContent = window.location.pathname || '/';
-      }
-
-      function updateThemeSwitch(isDark) {
-        if (toggleBtn) {
-          toggleBtn.setAttribute('aria-checked', isDark ? 'true' : 'false');
-        }
-      }
-
-      function applyTheme(theme) {
-        root.setAttribute('data-theme', theme);
-        try {
-          localStorage.setItem('gs-norden-theme', theme);
-        } catch (e) {}
-        updateThemeSwitch(theme === 'dark');
-      }
-
-      var current = root.getAttribute('data-theme') || 'light';
-      updateThemeSwitch(current === 'dark');
-
-      if (toggleBtn) {
-        toggleBtn.addEventListener('click', function () {
-          var now = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-          applyTheme(now);
-        });
+      var el = document.getElementById('missing-path');
+      if (el && window.location) {
+        el.textContent = window.location.pathname || '/';
       }
     })();
   </script>

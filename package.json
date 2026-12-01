@@ -1,7 +1,7 @@
 {
   "name": "ganesh-portfolio",
   "version": "1.0.0",
-  "description": "Production-grade, modular backend developer portfolio for Ganesh Seshagiri featuring a Swiss Bento layout, full light/dark theme support, and interactive architectural case studies.",
+  "description": "Apple-inspired backend developer portfolio for Ganesh Seshagiri featuring Dynamic Island navigation, System/Light/Dark appearance, interactive architecture diagrams, and case studies.",
   "main": "index.html",
   "scripts": {
     "start": "npx serve .",
