@@ -5,7 +5,7 @@ export interface ProjectEndpoint {
 }
 
 export interface ProjectItem {
-  readonly slug: 'finance-dashboard' | 'url-shortener';
+  readonly slug: 'hookrelay-lite';
   readonly legacyId: string;
   readonly title: string;
   readonly shortTitle: string;
@@ -22,56 +22,34 @@ export interface ProjectItem {
 
 export const PROJECTS: readonly ProjectItem[] = [
   {
-    slug: 'finance-dashboard',
-    legacyId: 'finance-backend',
-    title: 'Finance Dashboard Backend',
-    shortTitle: 'Finance API',
-    shortDescription: 'Financial records API with authentication and role-based access.',
+    slug: 'hookrelay-lite',
+    legacyId: 'hookrelay',
+    title: 'HookRelay Lite',
+    shortTitle: 'HookRelay',
+    shortDescription:
+      'Asynchronous webhook delivery service with BullMQ retries, HMAC signing, and SSRF protection.',
     description:
-      'REST API for managing financial records with secure authentication and access control.',
+      'Webhook delivery service built with Node.js, TypeScript, Express, PostgreSQL (Prisma), and Redis (BullMQ) for durable event ingestion, signed delivery, and manual replay.',
     features: [
-      'JWT authentication',
-      'Role-based authorization',
-      'Financial record CRUD operations',
-      'Filtering and analytics',
+      'Idempotent event ingestion with transactional Postgres + BullMQ fan-out',
+      'Exponential-backoff retry worker with per-attempt logs and auto-disabling',
+      'HMAC-SHA256 payload signing (X-Webhook-Signature) and secret rotation',
+      'DNS-resolved SSRF protection and SHA-256 hashed API keys',
     ],
-    stack: ['Node.js', 'Express', 'PostgreSQL', 'JWT', 'bcrypt'],
-    repoUrl: 'https://github.com/GaneshSeshagiri/finance-backend',
+    stack: ['Node.js', 'TypeScript', 'Express', 'PostgreSQL', 'Prisma', 'Redis', 'BullMQ'],
+    repoUrl: 'https://github.com/Ganesh-Seshagiri/hookrelay-lite',
     details: {
       architecture:
-        'Requests pass through Express routing and Zod validation into JWT and role-check middleware (viewer, analyst, admin) before running parameterized PostgreSQL queries for financial records and dashboard summaries.',
+        'Events sent to POST /v1/events (authenticated with a SHA-256 hashed hr_live_ API key and optional Idempotency-Key) are persisted with PENDING delivery rows in one PostgreSQL transaction before jobs are enqueued in BullMQ on Redis and 202 Accepted is returned. A separate worker process validates endpoints against SSRF, signs payloads with HMAC-SHA256, dispatches HTTP POST requests with redirects disabled, logs each DeliveryAttempt, and retries failures with exponential backoff.',
       endpoints: [
-        { method: 'POST', route: '/api/auth/register', summary: 'Registers a user with bcryptjs password hashing' },
-        { method: 'POST', route: '/api/auth/login', summary: 'Verifies credentials and issues a 7-day JWT' },
-        { method: 'GET', route: '/api/records', summary: 'Filters records by type, category, and date' },
-        { method: 'POST', route: '/api/records', summary: 'Creates income or expense records (admin)' },
-        { method: 'GET', route: '/api/dashboard/summary', summary: 'Aggregates total income, expenses, and balance' },
-      ],
-    },
-  },
-  {
-    slug: 'url-shortener',
-    legacyId: 'url-shortener',
-    title: 'URL Shortener',
-    shortTitle: 'URL Shortener',
-    shortDescription: 'Short links, redirects, and click analytics.',
-    description: 'URL shortening service with redirects and click tracking.',
-    features: [
-      'Unique short-link generation',
-      'Redirect handling',
-      'Click tracking and statistics',
-    ],
-    stack: ['Node.js', 'Express', 'PostgreSQL', 'JavaScript'],
-    repoUrl: 'https://github.com/GaneshSeshagiri/url-shortener',
-    details: {
-      architecture:
-        'Submitting a long URL to POST /shorten generates a unique nanoid short code stored in PostgreSQL. Visiting /:shortId looks up the destination URL, increments the click counter, and issues an HTTP redirect.',
-      endpoints: [
-        { method: 'POST', route: '/shorten', summary: 'Generates a unique short code and saves the URL' },
-        { method: 'GET', route: '/:shortId', summary: 'Increments click count and redirects visitor' },
-        { method: 'GET', route: '/stats/:shortId', summary: 'Returns URL metadata and tracked click total' },
-        { method: 'GET', route: '/all', summary: 'Lists all shortened URLs and click counts' },
-        { method: 'DELETE', route: '/delete/:shortId', summary: 'Deletes a stored short-link mapping' },
+        { method: 'POST', route: '/v1/auth/register', summary: 'Registers a developer account with bcrypt password hashing' },
+        { method: 'POST', route: '/v1/auth/login', summary: 'Verifies credentials and issues a 1-hour JWT' },
+        { method: 'POST', route: '/v1/api-keys', summary: 'Generates a SHA-256 hashed hr_live_ API key (shown once)' },
+        { method: 'POST', route: '/v1/endpoints', summary: 'Registers an SSRF-validated webhook URL and event subscriptions' },
+        { method: 'POST', route: '/v1/endpoints/:id/rotate-secret', summary: 'Rotates the endpoint whsec_ HMAC signing secret' },
+        { method: 'POST', route: '/v1/events', summary: 'Ingests events idempotently, creates deliveries, and enqueues BullMQ jobs (202)' },
+        { method: 'GET', route: '/v1/deliveries/:id', summary: 'Inspects delivery status and ordered DeliveryAttempt logs' },
+        { method: 'POST', route: '/v1/deliveries/:id/replay', summary: 'Resets a failed delivery to PENDING and re-enqueues it' },
       ],
     },
   },

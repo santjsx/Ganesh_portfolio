@@ -64,30 +64,32 @@ describe('Portfolio routing & views', () => {
     expect(footer).not.toHaveTextContent('Ganesh Seshagiri');
     expect(footer).not.toHaveTextContent('Backend Developer');
     const footerScope = within(footer);
-    expect(footerScope.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/GaneshSeshagiri');
+    expect(footerScope.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Ganesh-Seshagiri');
     expect(footerScope.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/sganesh15');
     expect(footerScope.getByRole('link', { name: /Email heygannu15@gmail.com/i })).toHaveAttribute('href', 'mailto:heygannu15@gmail.com');
     expect(footerScope.getByRole('button', { name: 'Back to Top' })).toBeInTheDocument();
-    expect(screen.getByText('Finance Dashboard Backend')).toBeInTheDocument();
-    expect(screen.getByText('Financial records API with authentication and role-based access.')).toBeInTheDocument();
-    expect(screen.getByText('URL Shortener')).toBeInTheDocument();
-    expect(screen.getByText('Short links, redirects, and click analytics.')).toBeInTheDocument();
+    expect(screen.getByText('HookRelay Lite')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Webhook delivery service built with Node.js, TypeScript, Express, PostgreSQL (Prisma), and Redis (BullMQ) for durable event ingestion, signed delivery, and manual replay.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /architecture schematic/i })).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Ganesh Seshagiri/i })).toBeInTheDocument();
   });
 
-  it('renders Projects view at /projects and Project details at /projects/finance-dashboard', () => {
+  it('renders Projects view at /projects and Project details at /projects/hookrelay-lite', () => {
     renderAt(['/projects']);
     expect(screen.getByRole('heading', { level: 1, name: 'Projects' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Finance Dashboard Backend' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'HookRelay Lite' })).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /architecture schematic/i })).not.toBeInTheDocument();
   });
 
   it('renders individual project detail page with architecture diagram and endpoints', () => {
-    renderAt(['/projects/finance-dashboard']);
-    expect(screen.getByRole('heading', { level: 1, name: 'Finance Dashboard Backend' })).toBeInTheDocument();
+    renderAt(['/projects/hookrelay-lite']);
+    expect(screen.getByRole('heading', { level: 1, name: 'HookRelay Lite' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /architecture schematic/i })).toBeInTheDocument();
-    expect(screen.getByText('/api/auth/register')).toBeInTheDocument();
+    expect(screen.getByText('/v1/events')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to Projects' })).toBeInTheDocument();
   });
 
@@ -105,6 +107,10 @@ describe('Portfolio routing & views', () => {
     renderAt(['/contact']);
     expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
     expect(screen.getByText('heygannu15@gmail.com')).toBeInTheDocument();
+    const contactScope = within(screen.getByRole('region', { name: 'Contact Actions' }));
+    const githubContactLink = contactScope.getByRole('link', { name: /GitHub/i });
+    expect(githubContactLink).toHaveAttribute('href', 'https://github.com/Ganesh-Seshagiri');
+    expect(contactScope.getByText('github.com/Ganesh-Seshagiri')).toBeInTheDocument();
   });
 
   it('handles invalid project slug and unknown routes safely', () => {

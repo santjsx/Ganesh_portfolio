@@ -16,7 +16,7 @@ export function ProjectsPage() {
             Projects
           </h1>
           <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
-            Backend services built with Node.js, Express, and PostgreSQL.
+            Backend systems built with Node.js, TypeScript, Express, PostgreSQL, and Redis.
           </p>
         </div>
 

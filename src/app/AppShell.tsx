@@ -54,8 +54,9 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
 }
 
 const LEGACY_HASH_MAP: Record<string, string> = {
-  '#case-finance-backend': '/projects/finance-dashboard',
-  '#case-url-shortener': '/projects/url-shortener',
+  '#case-hookrelay-lite': '/projects/hookrelay-lite',
+  '#case-finance-backend': '/projects',
+  '#case-url-shortener': '/projects',
   '#work': '/projects',
   '#projects': '/projects',
   '#skills': '/skills',

@@ -142,7 +142,7 @@ export function ContactPage() {
             <span className="min-w-0">
               <span className="block text-[12px] text-[var(--text-tertiary)]">GitHub</span>
               <span className="block text-[14px] font-medium text-[var(--text-primary)] truncate">
-                github.com/GaneshSeshagiri
+                {LINKS.github.replace(/^https?:\/\//, '')}
               </span>
             </span>
           </span>

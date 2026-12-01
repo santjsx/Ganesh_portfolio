@@ -22,19 +22,19 @@ export function HomePage() {
             id="selected-projects-heading"
             className="text-[17px] font-semibold tracking-tight text-[var(--text-primary)]"
           >
-            Selected Projects
+            Featured Project
           </h2>
           <Link
             to="/projects"
             className="text-[13px] font-medium text-[var(--accent)] hover:opacity-80 transition-opacity"
           >
-            View All Projects
+            Projects Page
           </Link>
         </div>
 
         <div className="apple-group">
           {PROJECTS.map((project) => (
-            <ProjectRow key={project.slug} project={project} variant="compact" />
+            <ProjectRow key={project.slug} project={project} variant="detailed" />
           ))}
         </div>
       </section>
