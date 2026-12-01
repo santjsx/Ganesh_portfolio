@@ -1,0 +1,28 @@
+/* Restrained Route Transitions & Reduced Motion */
+
+@keyframes appleViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-transition-enter {
+  animation: appleViewEnter var(--duration-route) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-transition-enter {
+    animation: none;
+  }
+
+  .apple-btn,
+  .apple-row-interactive,
+  .segmented-indicator {
+    transition: none !important;
+  }
+}

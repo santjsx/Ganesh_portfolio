@@ -1,0 +1,100 @@
+:root,
+[data-theme="light"] {
+  --background: #F2F2F7;
+  --background-secondary: #E5E5EA;
+  --surface: #FFFFFF;
+  --surface-secondary: #F2F2F7;
+  --surface-hover: #F5F5FA;
+
+  --text-primary: #1C1C1E;
+  --text-secondary: #636366;
+  --text-tertiary: #6C6C70;
+
+  --accent: #0066D6;
+  --accent-fill: #0066D6;
+  --accent-fill-hover: #0058B8;
+  --accent-soft: rgba(0, 102, 214, 0.10);
+
+  --success: #1D8337;
+  --danger: #D7261E;
+
+  --separator: rgba(60, 60, 67, 0.09);
+  --separator-strong: rgba(60, 60, 67, 0.18);
+
+  --surface-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(252, 252, 254, 0.96) 100%);
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.035);
+
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg-solid: #FFFFFF;
+  --glass-border: rgba(60, 60, 67, 0.14);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+
+  /* Seamless macOS-inspired calm ambient wallpaper */
+  --ambient-base: #EEF1F6;
+  --ambient-layer:
+    radial-gradient(120% 90% at 15% 0%, rgba(208, 226, 250, 0.55) 0%, rgba(208, 226, 250, 0) 70%),
+    radial-gradient(110% 85% at 88% 12%, rgba(226, 228, 244, 0.50) 0%, rgba(226, 228, 244, 0) 68%),
+    linear-gradient(180deg, #F6F7FB 0%, #EFF1F6 50%, #ECEEF4 100%);
+
+  --diagram-stage: #F4F5F8;
+  --diagram-node: #FFFFFF;
+  --diagram-node-accent: #EBF3FE;
+  --diagram-stroke: rgba(60, 60, 67, 0.16);
+
+  --scrollbar-thumb: rgba(60, 60, 67, 0.22);
+  --scrollbar-hover: rgba(60, 60, 67, 0.38);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background: #000000;
+  --background-secondary: #1C1C1E;
+  --surface: #1C1C1E;
+  --surface-secondary: #2C2C2E;
+  --surface-hover: #252528;
+
+  --text-primary: #F5F5F7;
+  --text-secondary: #AEAEB2;
+  --text-tertiary: #98989D;
+
+  --accent: #389BFF;
+  --accent-fill: #0070E0;
+  --accent-fill-hover: #1782ED;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+
+  --success: #30D158;
+  --danger: #FF6961;
+
+  --separator: rgba(255, 255, 255, 0.09);
+  --separator-strong: rgba(255, 255, 255, 0.18);
+
+  --surface-gradient: linear-gradient(180deg, rgba(30, 30, 34, 0.96) 0%, rgba(24, 24, 27, 0.96) 100%);
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --surface-shadow: 0 2px 6px rgba(0, 0, 0, 0.34), 0 10px 26px rgba(0, 0, 0, 0.26);
+
+  --glass-bg: rgba(28, 28, 32, 0.74);
+  --glass-bg-solid: #1C1C1E;
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+
+  /* Seamless near-black + graphite + restrained midnight blue wallpaper */
+  --ambient-base: #040508;
+  --ambient-layer:
+    radial-gradient(120% 90% at 16% 0%, rgba(18, 40, 74, 0.42) 0%, rgba(18, 40, 74, 0) 70%),
+    radial-gradient(110% 85% at 86% 14%, rgba(26, 30, 48, 0.34) 0%, rgba(26, 30, 48, 0) 68%),
+    linear-gradient(180deg, #080B12 0%, #05060A 52%, #020305 100%);
+
+  --diagram-stage: #141417;
+  --diagram-node: #222226;
+  --diagram-node-accent: #132842;
+  --diagram-stroke: rgba(255, 255, 255, 0.14);
+
+  --scrollbar-thumb: rgba(255, 255, 255, 0.22);
+  --scrollbar-hover: rgba(255, 255, 255, 0.38);
+
+  color-scheme: dark;
+}
