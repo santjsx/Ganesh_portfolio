@@ -1,13 +1,13 @@
-/* Restrained Route Transitions & Reduced Motion */
+/* Restrained Route & Startup Transitions & Reduced Motion */
 
 @keyframes appleViewEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(0, 5px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -21,8 +21,16 @@
   }
 
   .apple-btn,
+  .apple-btn-text,
+  .apple-btn-icon,
   .apple-row-interactive,
   .segmented-indicator {
     transition: none !important;
+  }
+
+  .apple-btn:active:not(:disabled),
+  .apple-btn-text:active,
+  .apple-btn-icon:active {
+    transform: none;
   }
 }

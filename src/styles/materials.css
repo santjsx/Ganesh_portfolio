@@ -1,4 +1,4 @@
-/* Apple Surface Materials, Liquid Glass & Grouped Lists */
+/* Apple Surface Materials, Liquid Glass, Grouped Lists & Unified Button System */
 
 .apple-surface {
   background: var(--surface-gradient);
@@ -42,7 +42,15 @@
 }
 
 .apple-row-interactive {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color var(--duration-hover) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-row-interactive:hover {
+    background-color: var(--surface-hover);
+  }
 }
 
 .apple-row-interactive:active {
@@ -54,66 +62,162 @@
   outline-offset: -2px;
 }
 
+/* Base Button System */
 .apple-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-1);
   min-height: 44px;
-  padding: 0 15px;
+  padding: 0 var(--space-4);
   border-radius: var(--control-radius);
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   font-weight: 500;
   line-height: 1;
+  letter-spacing: -0.01em;
   border: 1px solid transparent;
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
   transition:
     background-color var(--duration-hover) var(--ease-standard),
     border-color var(--duration-hover) var(--ease-standard),
     color var(--duration-hover) var(--ease-standard),
+    filter var(--duration-hover) var(--ease-standard),
     transform var(--duration-press) var(--ease-out);
 }
 
-.apple-btn:active {
-  transform: scale(0.98);
+.apple-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.apple-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .apple-btn-compact {
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border-radius: 9px;
-  font-size: 0.8125rem;
+  font-size: var(--text-body);
 }
 
+/* Primary Action: Apple Blue Material */
 .apple-btn-primary {
-  background-color: var(--accent-fill);
+  background: var(--accent-gradient);
+  border-color: var(--accent-border);
+  box-shadow: var(--accent-highlight), 0 1px 2px rgba(0, 80, 180, 0.14);
   color: #FFFFFF;
 }
 
-.apple-btn-primary:hover {
-  background-color: var(--accent-fill-hover);
+@media (hover: hover) and (pointer: fine) {
+  .apple-btn-primary:hover:not(:disabled) {
+    background: var(--accent-gradient-hover);
+    filter: brightness(1.03);
+  }
 }
 
+.apple-btn-primary:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+/* Secondary Action: Understated Neutral Material */
 .apple-btn-secondary {
   background-color: var(--surface-secondary);
   color: var(--text-primary);
   border-color: var(--separator);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
-.apple-btn-secondary:hover {
-  background-color: var(--background-secondary);
-  border-color: var(--separator-strong);
+[data-theme="dark"] .apple-btn-secondary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .apple-btn-secondary:hover:not(:disabled) {
+    background-color: var(--background-secondary);
+    border-color: var(--separator-strong);
+  }
+}
+
+/* Text / Quiet Action */
 .apple-btn-quiet {
   background-color: transparent;
   color: var(--text-primary);
-  border-color: var(--separator);
+  border-color: transparent;
 }
 
-.apple-btn-quiet:hover {
-  background-color: var(--surface-secondary);
-  border-color: var(--separator-strong);
+@media (hover: hover) and (pointer: fine) {
+  .apple-btn-quiet:hover:not(:disabled) {
+    background-color: var(--surface-secondary);
+  }
+}
+
+.apple-btn-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: 0 var(--space-1);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity var(--duration-hover) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-btn-text:hover {
+    opacity: 0.78;
+  }
+}
+
+.apple-btn-text:active {
+  transform: scale(0.975);
+}
+
+/* Icon Action */
+.apple-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--separator);
+  background-color: var(--glass-bg);
+  color: var(--text-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-hover) var(--ease-standard),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.apple-btn-icon:active {
+  transform: scale(0.96);
+}
+
+/* Destructive Action */
+.apple-btn-destructive {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apple-btn-destructive:hover:not(:disabled) {
+    filter: brightness(0.96);
+  }
 }

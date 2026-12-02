@@ -26,7 +26,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: var(--text-body);
   line-height: 1.5;
   color: var(--text-primary);
   background-color: transparent;
@@ -40,6 +40,18 @@ body {
   pointer-events: none;
   background-color: var(--ambient-base);
   background-image: var(--ambient-layer);
+}
+
+/* Subtle top edge fade beneath the floating Dynamic Island when scrolling */
+.top-edge-scrim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(56px + env(safe-area-inset-top));
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--ambient-scrim) 0%, transparent 100%);
 }
 
 html.theme-ready .ambient-backdrop,
@@ -63,27 +75,63 @@ html.theme-ready .apple-glass {
   top: -100px;
   left: var(--page-gutter);
   z-index: 120;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background-color: var(--accent-fill);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--control-radius);
+  background: var(--accent-gradient);
   color: #FFFFFF;
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   font-weight: 500;
   text-decoration: none;
 }
 
 .skip-link:focus {
-  top: max(12px, env(safe-area-inset-top));
+  top: max(var(--space-3), env(safe-area-inset-top));
 }
 
-/* Compact Centered Application Shell (480-580px target: 540px) */
+/* Typography Role Classes */
+.type-display {
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.type-heading {
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.type-body {
+  font-size: var(--text-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.type-secondary {
+  font-size: var(--text-secondary-size);
+  line-height: 1.4;
+}
+
+/* Compact Centered Application Shell (540px centered layout) */
 .portfolio-shell {
   width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   max-width: calc(var(--portfolio-width) + (var(--page-gutter) * 2));
   margin-inline: auto;
+  display: flex;
+  flex-direction: column;
   padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
   padding-top: calc(68px + env(safe-area-inset-top));
-  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+.portfolio-main {
+  flex: 1 0 auto;
 }
 
 .portfolio-stack {

@@ -1,21 +1,37 @@
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Geist", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* Four-Size Typography System (Display 30px, Heading 20px, Body 14px, Secondary 12px) */
+  --text-display: clamp(1.625rem, 4vw, 1.875rem);
+  --text-heading: 1.25rem;
+  --text-body: 0.875rem;
+  --text-secondary-size: 0.75rem;
+
+  /* Token-Based Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
 
   /* Compact Apple Application Geometry */
   --portfolio-width: 540px;
-  --page-gutter: 16px;
-  --section-gap: 12px;
-  --surface-padding: 18px;
+  --page-gutter: var(--space-4);
+  --section-gap: var(--space-3);
+  --surface-padding: var(--space-5);
   --surface-radius: 22px;
   --row-radius: 14px;
-  --control-radius: 11px;
+  --control-radius: 10px;
 
   /* Motion Timing */
   --duration-press: 100ms;
   --duration-hover: 160ms;
   --duration-state: 200ms;
-  --duration-route: 220ms;
+  --duration-route: 240ms;
   --duration-material: 260ms;
 
   --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -25,8 +41,8 @@
 
 @media (max-width: 359px) {
   :root {
-    --page-gutter: 12px;
-    --surface-padding: 14px;
+    --page-gutter: var(--space-3);
+    --surface-padding: var(--space-4);
     --surface-radius: 18px;
   }
 }

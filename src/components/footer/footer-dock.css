@@ -1,11 +1,11 @@
 /* Native Apple Dock Material, Icon Surfaces, Hover Magnification & Tooltips */
 
 .apple-dock-footer {
-  margin-top: 16px;
+  margin-top: var(--space-5);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .apple-dock-shell {
@@ -241,9 +241,9 @@
   left: 50%;
   bottom: calc(100% + 16px);
   z-index: 20;
-  padding: 5px 9px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 8px;
-  font-size: 11.5px;
+  font-size: var(--text-secondary-size);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -292,7 +292,7 @@
 
 .apple-dock-year {
   margin: 0;
-  font-size: 11.5px;
+  font-size: var(--text-secondary-size);
   line-height: 1.2;
   color: var(--text-tertiary);
   letter-spacing: 0.01em;
