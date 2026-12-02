@@ -10,14 +10,14 @@ const ICONS = {
 
 export function TechnologyStrip() {
   return (
-    <section aria-label="Core Technologies" className="apple-surface px-4 py-3">
-      <ul className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <section aria-label="Core Technologies" className="apple-surface px-4 py-[var(--space-3)] sm:px-[var(--surface-padding)]">
+      <ul className="grid grid-cols-2 min-[440px]:flex min-[440px]:items-center min-[440px]:justify-between gap-x-[var(--space-4)] gap-y-[var(--space-2)]">
         {PROFILE.technologies.map((tech) => {
           const Icon = ICONS[tech];
           return (
             <li
               key={tech}
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--text-primary)]"
+              className="inline-flex items-center gap-[var(--space-2)] type-body font-medium text-[var(--text-primary)]"
             >
               <Icon
                 className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0"

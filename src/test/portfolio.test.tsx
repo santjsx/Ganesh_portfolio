@@ -71,7 +71,7 @@ describe('Portfolio routing & views', () => {
     expect(screen.getByText('HookRelay Lite')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Webhook delivery service built with Node.js, TypeScript, Express, PostgreSQL (Prisma), and Redis (BullMQ) for durable event ingestion, signed delivery, and manual replay.',
+        'Asynchronous webhook delivery service with BullMQ retries, HMAC signing, and SSRF protection.',
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /architecture schematic/i })).not.toBeInTheDocument();
@@ -105,7 +105,7 @@ describe('Portfolio routing & views', () => {
     about.unmount();
 
     renderAt(['/contact']);
-    expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Contact' })).toBeInTheDocument();
     expect(screen.getByText('heygannu15@gmail.com')).toBeInTheDocument();
     const contactScope = within(screen.getByRole('region', { name: 'Contact Actions' }));
     const githubContactLink = contactScope.getByRole('link', { name: /GitHub/i });
@@ -239,10 +239,27 @@ describe('ProfileAvatar loading & GS fallback', () => {
 
     const trigger = screen.getByRole('button', { name: /View portrait of Ganesh Seshagiri/i });
     fireEvent.click(trigger);
-    expect(screen.getByRole('dialog', { name: /Ganesh Seshagiri portrait viewer/i })).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: /Ganesh Seshagiri portrait viewer/i });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('data-gif-revealed', 'false');
 
     const closeBtn = screen.getByRole('button', { name: 'Close portrait viewer' });
     fireEvent.click(closeBtn);
+    act(() => {
+      vi.advanceTimersByTime(320);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('dismisses the portrait viewer on Escape key and restores focus', () => {
+    vi.useFakeTimers();
+    renderAt(['/']);
+    const trigger = screen.getByRole('button', { name: /View portrait of Ganesh Seshagiri/i });
+    fireEvent.click(trigger);
+    expect(screen.getByRole('dialog', { name: /Ganesh Seshagiri portrait viewer/i })).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
     act(() => {
       vi.advanceTimersByTime(320);
     });

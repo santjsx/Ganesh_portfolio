@@ -22,13 +22,13 @@ export function ProfileHeader() {
 
   return (
     <section aria-labelledby="home-heading" className="apple-surface p-4 sm:p-[var(--surface-padding)]">
-      <div className="flex items-center gap-3.5 sm:gap-4">
+      <div className="flex items-center gap-[var(--space-3)] sm:gap-[var(--space-4)]">
         <button
           ref={portraitTriggerRef}
           type="button"
           onClick={openViewer}
           aria-label={`View portrait of ${PROFILE.name}`}
-          className="inline-flex shrink-0 p-0 border-0 bg-transparent rounded-[18px] min-[440px]:rounded-[22px] cursor-pointer transition-transform duration-150 ease-out hover:brightness-[1.03] active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
+          className="inline-flex shrink-0 p-0 border-0 bg-transparent rounded-[18px] min-[440px]:rounded-[22px] cursor-pointer touch-manipulation transition-[transform,filter] duration-150 ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-[1.04] active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
         >
           <ProfileAvatar
             size="hero"
@@ -38,34 +38,27 @@ export function ProfileHeader() {
         </button>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[17.5px] min-[440px]:text-[19px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-tight truncate">
+          <p className="type-heading text-[var(--text-primary)] truncate">
             {PROFILE.name}
           </p>
-          <p className="mt-0.5 text-[13.5px] font-medium text-[var(--text-secondary)] leading-snug">
+          <p className="mt-[var(--space-1)] type-body text-[var(--text-secondary)]">
             {PROFILE.role}
-          </p>
-          <p className="mt-1.5 inline-flex items-center gap-1.5 text-[12.5px] text-[var(--text-secondary)] leading-snug">
-            <span
-              className="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"
-              aria-hidden="true"
-            />
-            <span>{PROFILE.availability}</span>
           </p>
         </div>
       </div>
 
       <h1
         id="home-heading"
-        className="mt-4 text-[clamp(1.65rem,4.2vw,2.05rem)] font-semibold tracking-[-0.03em] leading-[1.12] text-[var(--text-primary)]"
+        className="mt-[var(--space-4)] type-display text-[var(--text-primary)]"
       >
         {PROFILE.headline}
       </h1>
 
-      <p className="mt-2 text-[14.5px] leading-[1.55] text-[var(--text-secondary)]">
+      <p className="mt-[var(--space-2)] type-body text-[var(--text-secondary)]">
         {PROFILE.summary}
       </p>
 
-      <div className="mt-3.5 flex flex-wrap items-center gap-2">
+      <div className="mt-[var(--space-4)] flex flex-wrap items-center gap-[var(--space-2)]">
         <Link to="/projects" className="apple-btn apple-btn-primary apple-btn-compact">
           View Projects
         </Link>

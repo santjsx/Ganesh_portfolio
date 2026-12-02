@@ -10,12 +10,12 @@ export function ProjectsPage() {
 
   return (
     <>
-      <header className="apple-surface p-4 sm:p-[var(--surface-padding)] flex flex-wrap items-end justify-between gap-3">
+      <header className="apple-surface p-4 sm:p-[var(--surface-padding)] flex flex-wrap items-end justify-between gap-[var(--space-3)]">
         <div>
-          <h1 className="text-[clamp(1.5rem,3.5vw,1.75rem)] font-semibold tracking-[-0.025em] leading-tight text-[var(--text-primary)]">
+          <h1 className="type-heading text-[var(--text-primary)]">
             Projects
           </h1>
-          <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+          <p className="mt-[var(--space-1)] type-body text-[var(--text-secondary)]">
             Backend systems built with Node.js, TypeScript, Express, PostgreSQL, and Redis.
           </p>
         </div>

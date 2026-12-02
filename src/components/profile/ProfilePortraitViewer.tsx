@@ -350,7 +350,7 @@ export function ProfilePortraitViewer({
           opacity: backdropVisible ? 1 : 0,
           transition: reducedMotion ? 'opacity 140ms linear' : 'opacity 200ms ease',
         }}
-        className="fixed top-[max(18px,env(safe-area-inset-top))] right-[max(18px,env(safe-area-inset-right))] z-[120] inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/[0.08] dark:bg-white/[0.14] hover:bg-black/[0.14] dark:hover:bg-white/[0.22] border border-black/[0.08] dark:border-white/[0.16] text-[var(--text-primary)] backdrop-blur-md shadow-sm transition-colors cursor-pointer"
+        className="fixed top-[max(18px,env(safe-area-inset-top))] right-[max(18px,env(safe-area-inset-right))] z-[120] inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/[0.08] dark:bg-white/[0.14] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-black/[0.14] [@media(hover:hover)_and_(pointer:fine)]:dark:hover:bg-white/[0.22] active:scale-95 border border-black/[0.08] dark:border-white/[0.16] text-[var(--text-primary)] backdrop-blur-md shadow-sm transition-[background-color,transform] duration-150 cursor-pointer touch-manipulation"
       >
         <X className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
       </button>

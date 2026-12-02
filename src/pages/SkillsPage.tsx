@@ -32,10 +32,10 @@ export function SkillsPage() {
   return (
     <>
       <header className="apple-surface p-4 sm:p-[var(--surface-padding)]">
-        <h1 className="text-[clamp(1.5rem,3.5vw,1.75rem)] font-semibold tracking-[-0.025em] leading-tight text-[var(--text-primary)]">
+        <h1 className="type-heading text-[var(--text-primary)]">
           Skills
         </h1>
-        <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+        <p className="mt-[var(--space-1)] type-body text-[var(--text-secondary)]">
           Core backend technologies and tools used across projects.
         </p>
       </header>
@@ -47,9 +47,9 @@ export function SkillsPage() {
             return (
               <div
                 key={group.id}
-                className="apple-row px-4 py-3.5 flex flex-col min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between gap-1.5 min-[420px]:gap-4"
+                className="apple-row px-4 py-[var(--space-3)] sm:px-[var(--surface-padding)] flex flex-col min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between gap-[var(--space-1)] min-[420px]:gap-[var(--space-4)]"
               >
-                <dt className="flex items-center gap-2.5 text-[14.5px] font-medium text-[var(--text-primary)] shrink-0">
+                <dt className="flex items-center gap-[var(--space-2)] type-body font-medium text-[var(--text-primary)] shrink-0">
                   <span
                     className={`w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0 ${tintClass}`}
                     aria-hidden="true"
@@ -58,7 +58,7 @@ export function SkillsPage() {
                   </span>
                   <span>{group.label}</span>
                 </dt>
-                <dd className="m-0 pl-9 min-[420px]:pl-0 text-[13.5px] text-[var(--text-secondary)] min-[420px]:text-right">
+                <dd className="m-0 pl-9 min-[420px]:pl-0 type-body text-[var(--text-secondary)] min-[420px]:text-right">
                   {group.value}
                 </dd>
               </div>

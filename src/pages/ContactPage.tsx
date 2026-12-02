@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ArrowUpRight, Check, Copy, Link2, Mail } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { PROFILE } from '@/data/profile';
 import { LINKS } from '@/data/links';
-import { ProfileAvatar } from '@/components/profile/ProfileAvatar';
 import { useClipboard } from '@/hooks/useClipboard';
 import { useFeedback } from '@/features/feedback/FeedbackContext';
 
@@ -29,7 +28,6 @@ function LinkedInGlyph() {
 export function ContactPage() {
   const location = useLocation();
   const emailCopy = useClipboard();
-  const linkCopy = useClipboard();
   const { notify } = useFeedback();
 
   const stateError =
@@ -38,8 +36,7 @@ export function ContactPage() {
     'clipboardFailed' in location.state &&
     Boolean((location.state as { clipboardFailed?: boolean }).clipboardFailed);
 
-  const showManualCopy = emailCopy.status === 'error' || linkCopy.status === 'error' || stateError;
-  const portfolioUrl = typeof window !== 'undefined' ? window.location.origin : 'https://ganeshseshagiri.pages.dev';
+  const showManualCopy = emailCopy.status === 'error' || stateError;
 
   useEffect(() => {
     document.title = 'Contact — Ganesh Seshagiri';
@@ -54,41 +51,22 @@ export function ContactPage() {
     }
   };
 
-  const handleCopyLink = async () => {
-    const ok = await linkCopy.copy(portfolioUrl);
-    if (ok) {
-      notify('Link copied', 'success', 2200);
-    } else {
-      notify('Unable to copy', 'error', 2600);
-    }
-  };
-
   return (
     <>
       <header className="apple-surface p-4 sm:p-[var(--surface-padding)]">
-        <div className="flex items-center gap-3.5">
-          <ProfileAvatar size="md" decorative eager />
-          <div>
-            <h1 className="text-[clamp(1.5rem,3.5vw,1.75rem)] font-semibold tracking-[-0.025em] leading-tight text-[var(--text-primary)]">
-              {PROFILE.name}
-            </h1>
-            <p className="text-[13px] text-[var(--text-secondary)]">
-              {PROFILE.role}
-            </p>
-          </div>
-        </div>
-
-        <p className="mt-3 inline-flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
-          <span className="w-2 h-2 rounded-full bg-[var(--success)] shrink-0" aria-hidden="true" />
-          <span>{PROFILE.availability}</span>
+        <h1 className="type-heading text-[var(--text-primary)]">
+          Contact
+        </h1>
+        <p className="mt-[var(--space-1)] type-body text-[var(--text-secondary)]">
+          {PROFILE.availability}
         </p>
       </header>
 
       <section aria-label="Contact Actions" className="apple-group">
-        <div className="apple-row p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="apple-row p-4 sm:px-[var(--surface-padding)] flex flex-wrap items-center justify-between gap-[var(--space-3)]">
           <a
             href={`mailto:${LINKS.email}`}
-            className="flex items-center gap-3 min-w-0 flex-1 group"
+            className="flex items-center gap-[var(--space-3)] min-w-0 flex-1 group touch-manipulation"
           >
             <span
               className="w-9 h-9 rounded-[10px] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0"
@@ -97,8 +75,8 @@ export function ContactPage() {
               <Mail className="w-4 h-4" strokeWidth={2} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[12px] text-[var(--text-tertiary)]">Email</span>
-              <span className="block text-[14px] font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
+              <span className="block type-secondary text-[var(--text-tertiary)]">Email</span>
+              <span className="block type-body font-medium text-[var(--text-primary)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[var(--accent)] transition-colors truncate">
                 {LINKS.email}
               </span>
             </span>
@@ -130,9 +108,9 @@ export function ContactPage() {
           href={LINKS.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="apple-row p-4 flex items-center justify-between gap-3 hover:bg-[var(--surface-hover)] transition-colors"
+          className="apple-row apple-row-interactive p-4 sm:px-[var(--surface-padding)] flex items-center justify-between gap-[var(--space-3)]"
         >
-          <span className="flex items-center gap-3 min-w-0">
+          <span className="flex items-center gap-[var(--space-3)] min-w-0">
             <span
               className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] border border-[var(--separator)] text-[var(--text-primary)] flex items-center justify-center shrink-0"
               aria-hidden="true"
@@ -140,8 +118,8 @@ export function ContactPage() {
               <GitHubGlyph />
             </span>
             <span className="min-w-0">
-              <span className="block text-[12px] text-[var(--text-tertiary)]">GitHub</span>
-              <span className="block text-[14px] font-medium text-[var(--text-primary)] truncate">
+              <span className="block type-secondary text-[var(--text-tertiary)]">GitHub</span>
+              <span className="block type-body font-medium text-[var(--text-primary)] truncate">
                 {LINKS.github.replace(/^https?:\/\//, '')}
               </span>
             </span>
@@ -153,9 +131,9 @@ export function ContactPage() {
           href={LINKS.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="apple-row p-4 flex items-center justify-between gap-3 hover:bg-[var(--surface-hover)] transition-colors"
+          className="apple-row apple-row-interactive p-4 sm:px-[var(--surface-padding)] flex items-center justify-between gap-[var(--space-3)]"
         >
-          <span className="flex items-center gap-3 min-w-0">
+          <span className="flex items-center gap-[var(--space-3)] min-w-0">
             <span
               className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] border border-[var(--separator)] text-[var(--text-primary)] flex items-center justify-center shrink-0"
               aria-hidden="true"
@@ -163,8 +141,8 @@ export function ContactPage() {
               <LinkedInGlyph />
             </span>
             <span className="min-w-0">
-              <span className="block text-[12px] text-[var(--text-tertiary)]">LinkedIn</span>
-              <span className="block text-[14px] font-medium text-[var(--text-primary)] truncate">
+              <span className="block type-secondary text-[var(--text-tertiary)]">LinkedIn</span>
+              <span className="block type-body font-medium text-[var(--text-primary)] truncate">
                 linkedin.com/in/sganesh15
               </span>
             </span>
@@ -172,48 +150,10 @@ export function ContactPage() {
           <ArrowUpRight className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
         </a>
 
-        <div className="apple-row p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <span
-              className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] border border-[var(--separator)] text-[var(--text-primary)] flex items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <Link2 className="w-4 h-4" strokeWidth={2} />
-            </span>
-            <div className="min-w-0">
-              <span className="block text-[12px] text-[var(--text-tertiary)]">Portfolio Link</span>
-              <span className="block text-[13.5px] font-medium text-[var(--text-primary)] truncate">
-                {portfolioUrl}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            data-testid="copy-link-btn"
-            onClick={() => {
-              void handleCopyLink();
-            }}
-            className="apple-btn apple-btn-secondary apple-btn-compact shrink-0"
-          >
-            {linkCopy.status === 'copied' ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-[var(--success)]" aria-hidden="true" />
-                <span>Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Share</span>
-              </>
-            )}
-          </button>
-        </div>
-
         {showManualCopy ? (
           <div
             role="status"
-            className="apple-row px-4 py-3 bg-[var(--surface-secondary)] text-[12.5px] text-[var(--text-secondary)] flex flex-col gap-1"
+            className="apple-row px-4 py-[var(--space-3)] sm:px-[var(--surface-padding)] bg-[var(--surface-secondary)] type-secondary text-[var(--text-secondary)] flex flex-col gap-[var(--space-1)]"
           >
             <span>Clipboard unavailable. Copy manually:</span>
             <code className="font-mono text-[var(--text-primary)] select-all">{LINKS.email}</code>

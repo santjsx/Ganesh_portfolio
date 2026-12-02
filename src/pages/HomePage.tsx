@@ -17,24 +17,21 @@ export function HomePage() {
       <TechnologyStrip />
 
       <section aria-labelledby="selected-projects-heading">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 px-1 mb-1.5">
+        <div className="flex items-baseline justify-between gap-[var(--space-2)] px-[var(--space-1)] mb-[var(--space-2)]">
           <h2
             id="selected-projects-heading"
-            className="text-[17px] font-semibold tracking-tight text-[var(--text-primary)]"
+            className="type-body font-semibold text-[var(--text-primary)]"
           >
-            Featured Project
+            Selected Project
           </h2>
-          <Link
-            to="/projects"
-            className="text-[13px] font-medium text-[var(--accent)] hover:opacity-80 transition-opacity"
-          >
-            Projects Page
+          <Link to="/projects" className="apple-btn-text min-h-0">
+            All Projects
           </Link>
         </div>
 
         <div className="apple-group">
           {PROJECTS.map((project) => (
-            <ProjectRow key={project.slug} project={project} variant="detailed" />
+            <ProjectRow key={project.slug} project={project} variant="compact" />
           ))}
         </div>
       </section>

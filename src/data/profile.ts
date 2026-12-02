@@ -19,8 +19,7 @@ export const PROFILE = {
   ] as const,
   infoHighlights: [
     { label: 'Primary focus', value: 'Backend Development' },
-    { label: 'Core stack', value: 'Node.js, Express, PostgreSQL' },
-    { label: 'Availability', value: 'Open to junior roles and internships' },
+    { label: 'Workflow', value: 'Schema design, middleware, Postman testing' },
   ] as const,
   skillGroups: [
     { id: 'backend', label: 'Backend Development', value: 'Node.js, Express.js, REST APIs' },

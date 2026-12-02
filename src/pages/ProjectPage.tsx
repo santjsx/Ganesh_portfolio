@@ -15,15 +15,15 @@ export function ProjectPage() {
 
   if (!project) {
     return (
-      <section className="apple-surface p-5">
-        <h1 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">
+      <section className="apple-surface p-4 sm:p-[var(--surface-padding)]">
+        <h1 className="type-heading text-[var(--text-primary)]">
           Project not found
         </h1>
-        <p className="mt-1.5 text-[14px] text-[var(--text-secondary)]">
+        <p className="mt-[var(--space-2)] type-body text-[var(--text-secondary)]">
           No project matched the path{' '}
           <code className="font-mono text-[var(--text-primary)]">/projects/{slug}</code>.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-[var(--space-4)] flex flex-wrap gap-[var(--space-2)]">
           <Link to="/projects" className="apple-btn apple-btn-primary apple-btn-compact">
             Back to Projects
           </Link>
