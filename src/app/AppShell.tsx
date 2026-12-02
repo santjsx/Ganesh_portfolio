@@ -24,10 +24,10 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
     if (this.state.hasError) {
       return (
         <section className="apple-surface p-5">
-          <h1 className="text-[20px] font-semibold text-[var(--text-primary)]">
+          <h1 className="type-heading text-[var(--text-primary)]">
             Unable to render this view
           </h1>
-          <p className="mt-1.5 text-[14px] text-[var(--text-secondary)]">
+          <p className="mt-2 type-body text-[var(--text-secondary)]">
             Something unexpected happened while loading this screen.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -82,33 +82,32 @@ export function AppShell() {
   return (
     <>
       <div className="ambient-backdrop" aria-hidden="true" />
+      <div className="top-edge-scrim" aria-hidden="true" />
 
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
       <IslandErrorBoundary>
+        <PortfolioIsland />
         <Island
           placement="viewport"
           label="Portfolio Dynamic Island"
           keyline="auto"
           backdrop={resolved === 'dark' ? '#040508' : '#EEF1F6'}
         />
-        <PortfolioIsland />
       </IslandErrorBoundary>
 
       <div className="portfolio-shell">
-        <div className="portfolio-stack">
-          <main id="main-content" tabIndex={-1} className="focus:outline-none">
-            <div key={location.pathname} className="portfolio-stack view-transition-enter">
-              <RouteErrorBoundary>
-                <Outlet />
-              </RouteErrorBoundary>
-            </div>
-          </main>
+        <main id="main-content" tabIndex={-1} className="portfolio-main focus:outline-none">
+          <div key={location.pathname} className="portfolio-stack view-transition-enter">
+            <RouteErrorBoundary>
+              <Outlet />
+            </RouteErrorBoundary>
+          </div>
+        </main>
 
-          <FooterDock onScrollToTop={scrollToTop} />
-        </div>
+        <FooterDock onScrollToTop={scrollToTop} />
       </div>
     </>
   );

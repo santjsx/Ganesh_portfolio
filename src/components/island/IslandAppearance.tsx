@@ -62,7 +62,7 @@ export const IslandAppearance = memo(function IslandAppearance() {
             tabIndex={checked ? 0 : -1}
             onClick={() => selectMode(opt.mode, opt.label)}
             onKeyDown={(e) => handleKeyDown(idx, e)}
-            className={`relative z-10 flex items-center justify-center gap-1 h-[32px] px-2 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer ${
+            className={`relative z-10 flex items-center justify-center gap-1 h-[32px] px-2 rounded-full text-[length:var(--text-secondary-size)] font-medium transition-colors cursor-pointer touch-manipulation ${
               checked ? 'text-white' : 'text-white/65 hover:text-white/90'
             }`}
           >

@@ -38,7 +38,7 @@ export const IslandNavigation = memo(function IslandNavigation({
           <button
             type="button"
             onClick={() => onNavigate('/projects')}
-            className="inline-flex items-center gap-1 min-h-[28px] px-2 rounded-full text-[11px] font-medium text-white/85 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 min-h-[28px] px-2 rounded-full text-[length:var(--text-secondary-size)] font-medium text-white/85 hover:text-white hover:bg-white/10 active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer touch-manipulation"
           >
             <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>
@@ -49,7 +49,7 @@ export const IslandNavigation = memo(function IslandNavigation({
             href={activeProject.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 min-h-[28px] px-2 rounded-full bg-white/10 text-[11px] font-medium text-white/90 hover:bg-white/16 hover:text-white transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 min-h-[28px] px-2 rounded-full bg-white/10 text-[length:var(--text-secondary-size)] font-medium text-white/90 hover:bg-white/16 hover:text-white active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap shrink-0 touch-manipulation"
           >
             <span>Source Code</span>
             <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -69,7 +69,7 @@ export const IslandNavigation = memo(function IslandNavigation({
               type="button"
               onClick={() => onNavigate(to)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 min-h-[40px] px-1 rounded-[12px] text-[10.5px] font-medium transition-colors cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 min-h-[40px] px-1 rounded-[12px] text-[length:var(--text-secondary-size)] font-medium active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer touch-manipulation ${
                 isActive
                   ? 'bg-white/[0.16] text-[#4DA3FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
                   : 'text-white/78 hover:bg-white/[0.08] hover:text-white'
@@ -93,7 +93,7 @@ export const IslandNavigation = memo(function IslandNavigation({
           onClick={onCopyEmail}
           aria-label="Copy email address"
           title="Copy email"
-          className="inline-flex items-center justify-center gap-1.5 h-[36px] min-w-[36px] px-3 rounded-full bg-white/[0.09] border border-white/[0.06] text-[11px] font-medium text-white/88 hover:bg-white/[0.15] hover:text-white transition-colors shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 h-[36px] min-w-[36px] px-3 rounded-full bg-white/[0.09] border border-white/[0.06] text-[length:var(--text-secondary-size)] font-medium text-white/88 hover:bg-white/[0.15] hover:text-white active:scale-[0.97] transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation"
         >
           <Copy className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
           <span className="hidden min-[340px]:inline">Email</span>

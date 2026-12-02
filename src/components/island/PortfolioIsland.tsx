@@ -1,7 +1,8 @@
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ChevronDown, Info, X } from 'lucide-react';
 import { useIslandActions, useIslandExpanded } from '@/lib/island';
+import { useIslandContext } from '@/lib/island/context';
 import { PROFILE } from '@/data/profile';
 import { LINKS } from '@/data/links';
 import { getProjectBySlug } from '@/data/projects';
@@ -13,13 +14,8 @@ import { IslandNavigation, type NavDestination } from './IslandNavigation';
 const ACTIVITY_ID = 'portfolio-shell';
 
 const COMPACT_BRANDING = (
-  <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold tracking-tight text-white whitespace-nowrap">
-    <span
-      className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[5px] bg-white/[0.14] text-[9.5px] font-bold text-white shrink-0"
-      aria-hidden="true"
-    >
-      {PROFILE.initials}
-    </span>
+  <span className="inline-flex items-center gap-[6px] text-[length:var(--text-secondary-size)] font-semibold tracking-tight text-white whitespace-nowrap">
+    <ProfileAvatar size="compact" decorative eager />
     <span>Ganesh</span>
   </span>
 );
@@ -34,13 +30,12 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
   const location = useLocation();
   const navigate = useNavigate();
   const island = useIslandActions();
+  const islandContext = useIslandContext();
   const isExpanded = useIslandExpanded();
   const { feedback, notify } = useFeedback();
   const { copy } = useClipboard();
 
-  const lastSignatureRef = useRef<string>('');
   const registeredRef = useRef(false);
-  const wasExpandedRef = useRef(isExpanded);
   const pathnameRef = useRef(location.pathname);
   pathnameRef.current = location.pathname;
 
@@ -122,7 +117,7 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
     if (feedback) {
       if (feedback.tone === 'success') {
         return (
-          <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#30D158] whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 text-[length:var(--text-secondary-size)] font-medium text-[#30D158] whitespace-nowrap">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
             <span>Copied</span>
           </span>
@@ -130,14 +125,14 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
       }
       if (feedback.tone === 'error') {
         return (
-          <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#FF453A] whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 text-[length:var(--text-secondary-size)] font-medium text-[#FF453A] whitespace-nowrap">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
             <span>Error</span>
           </span>
         );
       }
       return (
-        <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#4DA3FF] whitespace-nowrap">
+        <span className="inline-flex items-center gap-1 text-[length:var(--text-secondary-size)] font-medium text-[#4DA3FF] whitespace-nowrap">
           <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
           <span>Theme</span>
         </span>
@@ -152,20 +147,18 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
       const shortValue =
         feedback.message === 'Email copied'
           ? 'Email'
-          : feedback.message === 'Link copied'
-            ? 'Link'
-            : feedback.tone === 'error'
-              ? 'Manual'
-              : feedback.message;
+          : feedback.tone === 'error'
+            ? 'Manual'
+            : feedback.message;
       return (
-        <span className="text-[11.5px] font-medium text-white whitespace-nowrap truncate max-w-[76px]">
+        <span className="text-[length:var(--text-secondary-size)] font-medium text-white whitespace-nowrap truncate max-w-[80px]">
           {shortValue}
         </span>
       );
     }
 
     return (
-      <span className="inline-flex items-center gap-1 text-[12px] font-medium text-white/90 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 text-[length:var(--text-secondary-size)] font-medium text-white/90 whitespace-nowrap">
         <span className="truncate max-w-[74px]">{routeState.pageLabel}</span>
         <ChevronDown className="w-3.5 h-3.5 text-white/65 shrink-0" strokeWidth={2} aria-hidden="true" />
       </span>
@@ -179,7 +172,7 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
           type="button"
           onClick={handleClose}
           aria-label="Close navigation menu"
-          className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.12] border border-white/[0.06] text-white/85 hover:bg-white/[0.2] hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.12] border border-white/[0.08] text-white/85 hover:bg-white/[0.2] hover:text-white active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer touch-manipulation"
         >
           <X className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -192,7 +185,7 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
     () => ({
       leading: EXPANDED_AVATAR,
       center: (
-        <span className="block w-full text-center text-[13.5px] font-semibold tracking-tight leading-tight text-white truncate">
+        <span className="block w-full text-center text-[length:var(--text-body)] font-semibold tracking-tight leading-tight text-white truncate">
           {routeState.project ? routeState.project.title : PROFILE.name}
         </span>
       ),
@@ -209,34 +202,32 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
     [expandedTrailing, handleCopyEmail, handleNavigate, routeState.nav, routeState.project],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const label = feedback
       ? feedback.message
       : `Ganesh Seshagiri, ${routeState.pageLabel}`;
-    const signature = `${routeState.pageLabel}:${feedback?.id ?? 0}`;
-    const shouldCrossfade =
-      registeredRef.current &&
-      !isExpanded &&
-      !wasExpandedRef.current &&
-      lastSignatureRef.current !== '' &&
-      lastSignatureRef.current !== signature;
-    lastSignatureRef.current = signature;
-    wasExpandedRef.current = isExpanded;
 
     if (!registeredRef.current) {
       registeredRef.current = true;
-      island.start({
-        id: ACTIVITY_ID,
-        label,
-        priority: 1,
-        onPress: handlePress,
-        compact: {
-          leading: compactLeading,
-          trailing: compactTrailing,
-        },
-        minimal: PROFILE.initials,
-        expanded: expandedContent,
-      });
+      const startActivity = () => {
+        island.start({
+          id: ACTIVITY_ID,
+          label,
+          priority: 1,
+          onPress: handlePress,
+          compact: {
+            leading: compactLeading,
+            trailing: compactTrailing,
+          },
+          minimal: PROFILE.initials,
+          expanded: expandedContent,
+        });
+      };
+      if (islandContext) {
+        islandContext.store.instantly(startActivity);
+      } else {
+        startActivity();
+      }
       return;
     }
 
@@ -248,7 +239,7 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
         trailing: compactTrailing,
       },
       expanded: expandedContent,
-      transition: shouldCrossfade ? 'crossfade' : 'update',
+      transition: 'update',
     });
   }, [
     compactLeading,
@@ -256,12 +247,12 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
     expandedContent,
     feedback,
     handlePress,
-    isExpanded,
     island,
+    islandContext,
     routeState.pageLabel,
   ]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     return () => {
       registeredRef.current = false;
       island.end(ACTIVITY_ID);
@@ -282,7 +273,7 @@ export const PortfolioIsland = memo(function PortfolioIsland() {
         e.stopPropagation();
         island.collapse();
       }}
-      className="fixed inset-0 z-40 bg-black/10 dark:bg-black/30"
+      className="fixed inset-0 z-40 bg-black/18 dark:bg-black/42"
     />
   );
 });

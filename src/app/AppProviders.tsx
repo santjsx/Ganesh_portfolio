@@ -7,7 +7,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const islandMetrics = useMemo(
     () => ({
       compact: {
-        maxSlotWidth: 84,
+        maxSlotWidth: 96,
         maxWidth: 276,
       },
       expanded: {
