@@ -1,11 +1,8 @@
-import { Component, type ErrorInfo, type ReactNode, useEffect } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Island } from '@/lib/island';
-import { useAppearance } from '@/features/appearance/AppearanceProvider';
+import { Component, type ErrorInfo, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { useFeedback } from '@/features/feedback/FeedbackContext';
 import { useLenis } from '@/hooks/useLenis';
-import { PortfolioIsland } from '@/components/island/PortfolioIsland';
-import { IslandErrorBoundary } from '@/components/island/IslandErrorBoundary';
-import { FooterDock } from '@/components/footer/FooterDock';
 
 class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -23,25 +20,25 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   render() {
     if (this.state.hasError) {
       return (
-        <section className="apple-surface p-5">
-          <h1 className="type-heading text-[var(--text-primary)]">
+        <section className="ed-card-silver subpage-hero-pad">
+          <h1 className="ed-section-title">
             Unable to render this view
           </h1>
-          <p className="mt-2 type-body text-[var(--text-secondary)]">
+          <p className="ed-section-copy">
             Something unexpected happened while loading this screen.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2">
             <Link
               to="/"
               onClick={() => this.setState({ hasError: false })}
-              className="apple-btn apple-btn-primary apple-btn-compact"
+              className="ed-pill-btn ed-pill-dark ed-pill-compact"
             >
               Return Home
             </Link>
             <Link
               to="/projects"
               onClick={() => this.setState({ hasError: false })}
-              className="apple-btn apple-btn-secondary apple-btn-compact"
+              className="ed-pill-btn ed-pill-ghost-silver ed-pill-compact"
             >
               View Projects
             </Link>
@@ -54,7 +51,8 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
 }
 
 const LEGACY_HASH_MAP: Record<string, string> = {
-  '#case-hookrelay-lite': '/projects/hookrelay-lite',
+  '#case-fullstack-ledger': '/projects/fullstack-ledger',
+  '#case-hookrelay-lite': '/projects/fullstack-ledger',
   '#case-finance-backend': '/projects',
   '#case-url-shortener': '/projects',
   '#work': '/projects',
@@ -68,47 +66,41 @@ const LEGACY_HASH_MAP: Record<string, string> = {
 export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { resolved } = useAppearance();
-
+  const navigationType = useNavigationType();
+  const positions = useRef(new Map<string, number>());
+  const { feedback } = useFeedback();
   const { scrollToTop } = useLenis(location.pathname);
 
   useEffect(() => {
     const mapped = LEGACY_HASH_MAP[location.hash];
-    if (mapped && location.pathname !== mapped) {
-      navigate(mapped, { replace: true });
-    }
+    if (mapped && location.pathname !== mapped) navigate(mapped, { replace: true });
   }, [location.hash, location.pathname, navigate]);
 
+  useLayoutEffect(() => {
+    const key = location.key;
+    const previous = positions.current.get(key);
+    if (navigationType === 'POP' && previous !== undefined) {
+      window.scrollTo(0, previous);
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    } else if (navigationType !== 'POP') {
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
+    const save = () => { positions.current.set(key, window.scrollY); };
+    window.addEventListener('scroll', save, { passive: true });
+    return () => window.removeEventListener('scroll', save);
+  }, [location.key, navigationType]);
+
   return (
-    <>
-      <div className="ambient-backdrop" aria-hidden="true" />
-      <div className="top-edge-scrim" aria-hidden="true" />
-
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-
-      <IslandErrorBoundary>
-        <PortfolioIsland />
-        <Island
-          placement="viewport"
-          label="Portfolio Dynamic Island"
-          keyline="auto"
-          backdrop={resolved === 'dark' ? '#040508' : '#EEF1F6'}
-        />
-      </IslandErrorBoundary>
-
-      <div className="portfolio-shell">
-        <main id="main-content" tabIndex={-1} className="portfolio-main focus:outline-none">
-          <div key={location.pathname} className="portfolio-stack view-transition-enter">
-            <RouteErrorBoundary>
-              <Outlet />
-            </RouteErrorBoundary>
-          </div>
-        </main>
-
-        <FooterDock onScrollToTop={scrollToTop} />
-      </div>
-    </>
+    <div className="site-shell">
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1} className="notch-offset-main">
+        <div key={location.pathname} className="editorial-stack view-transition-enter">
+          <RouteErrorBoundary><Outlet /></RouteErrorBoundary>
+        </div>
+      </main>
+      <SiteFooter onScrollToTop={scrollToTop} />
+      <div role="status" className="feedback-note">{feedback?.message}</div>
+    </div>
   );
 }

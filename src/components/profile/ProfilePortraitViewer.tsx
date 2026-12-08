@@ -9,13 +9,10 @@ import {
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import portraitFull from '@/assets/images/ganesh-portrait.webp';
-import { ENABLE_PROFILE_PRANK } from '@/config/easterEgg';
 import { PROFILE } from '@/data/profile';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const PORTRAIT_ASPECT = 480 / 600;
-const GIF_ASPECT = 166 / 300;
-const REVEAL_HOLD_MS = 380;
 const CLOSE_DURATION_MS = 280;
 
 export interface ViewerRect {
@@ -67,18 +64,6 @@ function computeOriginInverse(origin: ViewerRect | null, target: ViewerRect) {
   };
 }
 
-function loadPrankGif(): Promise<string> {
-  if (!ENABLE_PROFILE_PRANK) {
-    return Promise.reject(new Error('Prank disabled'));
-  }
-  return import('@/assets/media/profile-easter-egg.gif').then((mod) => {
-    if (!mod.default) {
-      throw new Error('Prank asset unavailable');
-    }
-    return mod.default;
-  });
-}
-
 export function ProfilePortraitViewer({
   originRect,
   triggerRef,
@@ -87,7 +72,7 @@ export function ProfilePortraitViewer({
   const reducedMotion = useReducedMotion();
 
   const [targetRect, setTargetRect] = useState<ViewerRect>(() =>
-    computeTargetRect(ENABLE_PROFILE_PRANK ? GIF_ASPECT : PORTRAIT_ASPECT),
+    computeTargetRect(PORTRAIT_ASPECT),
   );
   const [phase, setPhase] = useState<'opening' | 'open' | 'closing'>(() =>
     reducedMotion ? 'open' : 'opening',
@@ -104,11 +89,6 @@ export function ProfilePortraitViewer({
   );
   const [backdropVisible, setBackdropVisible] = useState<boolean>(() => reducedMotion);
 
-  const [gifSrc, setGifSrc] = useState<string | null>(null);
-  const [gifDecoded, setGifDecoded] = useState(false);
-  const [gifFailed, setGifFailed] = useState(false);
-  const [revealReady, setRevealReady] = useState(false);
-
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -117,48 +97,12 @@ export function ProfilePortraitViewer({
   const activePointerIdRef = useRef<number | null>(null);
   const sessionRef = useRef(1);
   const closingTimerRef = useRef<number | null>(null);
-  const revealTimerRef = useRef<number | null>(null);
 
   const clearTimers = useCallback(() => {
     if (closingTimerRef.current !== null) {
       window.clearTimeout(closingTimerRef.current);
       closingTimerRef.current = null;
     }
-    if (revealTimerRef.current !== null) {
-      window.clearTimeout(revealTimerRef.current);
-      revealTimerRef.current = null;
-    }
-  }, []);
-
-  // Preload GIF asynchronously only when prank toggle is active
-  useEffect(() => {
-    if (!ENABLE_PROFILE_PRANK) return;
-    let alive = true;
-    const session = sessionRef.current;
-
-    void loadPrankGif()
-      .then((url) => {
-        if (!alive || sessionRef.current !== session) return;
-        const img = new window.Image();
-        img.onload = () => {
-          if (!alive || sessionRef.current !== session) return;
-          setGifSrc(url);
-          setGifDecoded(true);
-        };
-        img.onerror = () => {
-          if (!alive || sessionRef.current !== session) return;
-          setGifFailed(true);
-        };
-        img.src = url;
-      })
-      .catch(() => {
-        if (!alive || sessionRef.current !== session) return;
-        setGifFailed(true);
-      });
-
-    return () => {
-      alive = false;
-    };
   }, []);
 
   // Animate shared-element expansion, lock scroll, handle resize, and focus close button
@@ -172,13 +116,7 @@ export function ProfilePortraitViewer({
     let raf1 = 0;
     let raf2 = 0;
 
-    if (reducedMotion) {
-      revealTimerRef.current = window.setTimeout(() => {
-        if (sessionRef.current === activeSession) {
-          setRevealReady(true);
-        }
-      }, 150);
-    } else {
+    if (!reducedMotion) {
       raf1 = requestAnimationFrame(() => {
         raf2 = requestAnimationFrame(() => {
           if (sessionRef.current !== activeSession) return;
@@ -189,11 +127,6 @@ export function ProfilePortraitViewer({
         });
       });
 
-      revealTimerRef.current = window.setTimeout(() => {
-        if (sessionRef.current === activeSession) {
-          setRevealReady(true);
-        }
-      }, REVEAL_HOLD_MS);
     }
 
     const focusTimer = requestAnimationFrame(() => {
@@ -201,8 +134,7 @@ export function ProfilePortraitViewer({
     });
 
     const handleResize = () => {
-      const nextAspect = ENABLE_PROFILE_PRANK && !gifFailed ? GIF_ASPECT : PORTRAIT_ASPECT;
-      setTargetRect(computeTargetRect(nextAspect));
+      setTargetRect(computeTargetRect(PORTRAIT_ASPECT));
     };
     window.addEventListener('resize', handleResize, { passive: true });
 
@@ -215,7 +147,7 @@ export function ProfilePortraitViewer({
       document.body.style.overflow = prevBodyOverflow;
       document.documentElement.style.overflow = prevHtmlOverflow;
     };
-  }, [clearTimers, gifFailed, reducedMotion]);
+  }, [clearTimers, reducedMotion]);
 
   const requestClose = useCallback(() => {
     if (phase === 'closing') return;
@@ -224,7 +156,6 @@ export function ProfilePortraitViewer({
     clearTimers();
 
     setPhase('closing');
-    setRevealReady(false);
     setBackdropVisible(false);
     setDragY(0);
     setIsDragging(false);
@@ -306,8 +237,6 @@ export function ProfilePortraitViewer({
     }
   };
 
-  const showGif =
-    ENABLE_PROFILE_PRANK && !gifFailed && gifDecoded && gifSrc !== null && revealReady && phase !== 'closing';
   const dragOpacityFactor = Math.max(0.35, 1 - Math.abs(dragY) / 360);
 
   return createPortal(
@@ -317,7 +246,6 @@ export function ProfilePortraitViewer({
       aria-label={`${PROFILE.name} portrait viewer`}
       data-lenis-prevent=""
       data-viewer-phase={phase}
-      data-gif-revealed={showGif ? 'true' : 'false'}
       className="fixed inset-0 z-[110] touch-none select-none"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -350,7 +278,7 @@ export function ProfilePortraitViewer({
           opacity: backdropVisible ? 1 : 0,
           transition: reducedMotion ? 'opacity 140ms linear' : 'opacity 200ms ease',
         }}
-        className="fixed top-[max(18px,env(safe-area-inset-top))] right-[max(18px,env(safe-area-inset-right))] z-[120] inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/[0.08] dark:bg-white/[0.14] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-black/[0.14] [@media(hover:hover)_and_(pointer:fine)]:dark:hover:bg-white/[0.22] active:scale-95 border border-black/[0.08] dark:border-white/[0.16] text-[var(--text-primary)] backdrop-blur-md shadow-sm transition-[background-color,transform] duration-150 cursor-pointer touch-manipulation"
+        className="fixed top-[max(18px,env(safe-area-inset-top))] right-[max(18px,env(safe-area-inset-right))] z-[120] inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/[0.08] dark:bg-white/[0.14] hover:bg-black/[0.14] dark:hover:bg-white/[0.22] border border-black/[0.08] dark:border-white/[0.16] text-[var(--text-primary)] backdrop-blur-md shadow-sm transition-colors cursor-pointer"
       >
         <X className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
       </button>
@@ -385,7 +313,7 @@ export function ProfilePortraitViewer({
         }}
         className="z-[115] overflow-hidden bg-[var(--surface-secondary)] border border-black/[0.1] dark:border-white/[0.14] shadow-[0_24px_64px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_72px_rgba(0,0,0,0.68)]"
       >
-        {/* Crisp professional portrait shown during expansion & close (and fallback) */}
+        {/* Crisp professional portrait shown during expansion & close */}
         <img
           src={portraitFull}
           alt={`Portrait of ${PROFILE.name}`}
@@ -393,28 +321,7 @@ export function ProfilePortraitViewer({
           height={600}
           draggable={false}
           className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
-          style={{
-            opacity: showGif ? 0 : 1,
-            transition: reducedMotion ? 'opacity 140ms linear' : 'opacity 220ms cubic-bezier(0.25, 0.1, 0.25, 1)',
-          }}
         />
-
-        {/* Secret animated GIF revealed cleanly after expansion settles */}
-        {ENABLE_PROFILE_PRANK && gifSrc && !gifFailed ? (
-          <img
-            src={gifSrc}
-            alt="Animated portrait surprise"
-            width={166}
-            height={300}
-            draggable={false}
-            onError={() => setGifFailed(true)}
-            className="absolute inset-0 w-full h-full object-contain"
-            style={{
-              opacity: showGif ? 1 : 0,
-              transition: reducedMotion ? 'opacity 140ms linear' : 'opacity 220ms cubic-bezier(0.25, 0.1, 0.25, 1)',
-            }}
-          />
-        ) : null}
       </div>
     </div>,
     document.body,

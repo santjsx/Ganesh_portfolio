@@ -1,9 +1,9 @@
-/* Restrained Route & Startup Transitions & Reduced Motion */
+/* Smooth GPU-composited Motion, Scroll Reveals & Reduced-Motion Safety */
 
-@keyframes appleViewEnter {
+@keyframes editorialViewEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 5px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
@@ -11,26 +11,94 @@
   }
 }
 
+@keyframes heroLineGrow {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ambientMistDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-2%, 2.5%, 0) scale(1.05);
+  }
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toastRise {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
 .view-transition-enter {
-  animation: appleViewEnter var(--duration-route) var(--ease-out) both;
+  animation: editorialViewEnter var(--duration-route) var(--ease-out) both;
+}
+
+.hero-connector-line {
+  transform-origin: center;
+  animation: heroLineGrow 720ms var(--ease-out) 120ms both;
+}
+
+.hero-atmosphere-glow {
+  animation: ambientMistDrift 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Scroll-triggered section reveal (progressive enhancement) */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+[data-reveal="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .view-transition-enter {
-    animation: none;
+  .view-transition-enter,
+  .hero-connector-line,
+  .hero-atmosphere-glow,
+  .feedback-note:not(:empty) {
+    animation: none !important;
   }
 
-  .apple-btn,
-  .apple-btn-text,
-  .apple-btn-icon,
-  .apple-row-interactive,
-  .segmented-indicator {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
     transition: none !important;
   }
 
-  .apple-btn:active:not(:disabled),
-  .apple-btn-text:active,
-  .apple-btn-icon:active {
-    transform: none;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }

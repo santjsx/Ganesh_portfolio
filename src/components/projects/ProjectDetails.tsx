@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { GitHubLogo, TechLogoImg } from '@/components/icons/BrandIcons';
 import type { ProjectItem } from '@/data/projects';
 import { ProjectPreview } from './ProjectPreview';
 
@@ -9,86 +10,87 @@ interface ProjectDetailsProps {
 
 export function ProjectDetails({ project }: ProjectDetailsProps) {
   return (
-    <article className="space-y-[var(--space-3)]">
-      <div className="flex items-center justify-between gap-[var(--space-2)]">
-        <Link to="/projects" className="apple-btn-text">
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Back to Projects</span>
-        </Link>
+    <article className="grid gap-[var(--section-gap)]">
+      <header className="ed-card-dark subpage-hero-pad">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-6">
+          <Link to="/projects" className="ed-pill-btn ed-pill-ghost-dark ed-pill-compact">
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to Projects</span>
+          </Link>
 
-        <a
-          href={project.repoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="apple-btn apple-btn-secondary apple-btn-compact"
-        >
-          Source Code
-        </a>
-      </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ed-pill-btn ed-pill-light ed-pill-compact"
+            >
+              <span>Live Demo</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ed-pill-btn ed-pill-ghost-dark ed-pill-compact"
+            >
+              <GitHubLogo size={15} />
+              <span>GitHub</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
 
-      <header className="apple-surface p-4 sm:p-[var(--surface-padding)]">
-        <h1 className="type-heading text-[var(--text-primary)]">
+        <h1 className="ed-display-title">
           {project.title}
         </h1>
-        <p className="mt-[var(--space-2)] type-body text-[var(--text-secondary)]">
+        <p className="mt-3 text-[0.92rem] leading-[1.65] text-white/75 max-w-[60ch]">
           {project.description}
         </p>
-        <p className="mt-[var(--space-3)] type-secondary text-[var(--text-tertiary)]">
-          {project.stack.join(' · ')}
-        </p>
+
+        <div className="stack-pills mt-5">
+          {project.stack.map((tech) => (
+            <span key={tech} className="stack-pill">
+              <TechLogoImg name={tech} size={14} tone="light" />
+              <span>{tech}</span>
+            </span>
+          ))}
+        </div>
       </header>
 
-      <section aria-label="Architecture overview" className="apple-surface p-4 sm:p-[var(--surface-padding)] space-y-[var(--space-3)]">
-        <ProjectPreview project={project} />
-        <p className="type-body text-[var(--text-secondary)]">
-          {project.details.architecture}
-        </p>
+      <section aria-label="Architecture overview" className="ed-card-silver space-y-5">
+        <div className="ed-two-col">
+          <div>
+            <h2 className="ed-section-title !mt-0">
+              Architecture overview
+            </h2>
+          </div>
+          <p className="text-[0.9rem] leading-[1.65] text-[var(--silver-quiet)]">
+            {project.details.architecture}
+          </p>
+        </div>
+
+        <ProjectPreview project={project} variant="detail" />
       </section>
 
-      <div className="apple-group">
-        <section className="apple-row p-4 sm:p-[var(--surface-padding)]">
-          <h2 className="type-body font-semibold text-[var(--text-primary)]">
-            Key features
-          </h2>
-          <ul className="mt-[var(--space-2)] space-y-[var(--space-2)]">
+      <section className="ed-card-silver" aria-label="Key Features">
+        <div className="ed-two-col">
+          <div>
+            <h2 className="ed-section-title !mt-0">
+              Key features
+            </h2>
+          </div>
+
+          <ul className="feature-bullets">
             {project.features.map((feat) => (
-              <li
-                key={feat}
-                className="flex items-start gap-[var(--space-2)] type-body text-[var(--text-secondary)]"
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-2 shrink-0"
-                  aria-hidden="true"
-                />
+              <li key={feat}>
+                <span className="feature-dot" aria-hidden="true" />
                 <span>{feat}</span>
               </li>
             ))}
           </ul>
-        </section>
-
-        <section className="apple-row p-4 sm:p-[var(--surface-padding)]">
-          <h2 className="type-body font-semibold text-[var(--text-primary)]">
-            API endpoints
-          </h2>
-          <ul className="mt-[var(--space-3)] rounded-[12px] bg-[var(--surface-secondary)] border border-[var(--separator)] divide-y divide-[var(--separator)] overflow-hidden">
-            {project.details.endpoints.map((ep) => (
-              <li key={`${ep.method}-${ep.route}`} className="px-[var(--space-3)] py-[var(--space-2)] flex flex-col gap-0.5">
-                <div className="flex items-baseline gap-[var(--space-2)] min-w-0">
-                  <span className="font-mono type-secondary font-semibold text-[var(--accent)] shrink-0">
-                    {ep.method}
-                  </span>
-                  <span className="font-mono type-secondary text-[var(--text-primary)] truncate">
-                    {ep.route}
-                  </span>
-                </div>
-                <span className="type-secondary text-[var(--text-secondary)]">
-                  {ep.summary}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+        </div>
+      </section>
     </article>
   );
 }

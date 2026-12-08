@@ -13,7 +13,8 @@
 
 html {
   font-family: var(--font-sans);
-  background-color: var(--ambient-base);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--bezel-bg);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,43 +27,25 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.55;
   color: var(--text-primary);
-  background-color: transparent;
+  background-color: var(--bezel-bg);
 }
 
-/* Single continuous fixed ambient layer — zero seams across scroll heights */
-.ambient-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--ambient-base);
-  background-image: var(--ambient-layer);
-}
-
-/* Subtle top edge fade beneath the floating Dynamic Island when scrolling */
-.top-edge-scrim {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(56px + env(safe-area-inset-top));
-  z-index: 30;
-  pointer-events: none;
-  background: linear-gradient(180deg, var(--ambient-scrim) 0%, transparent 100%);
-}
-
-html.theme-ready .ambient-backdrop,
 html.theme-ready body,
-html.theme-ready .apple-surface,
-html.theme-ready .apple-group,
-html.theme-ready .apple-glass {
+html.theme-ready .notch-bar,
+html.theme-ready .notch-drawer,
+html.theme-ready .ed-card-silver,
+html.theme-ready .ed-card-dark,
+html.theme-ready .ed-footer,
+html.theme-ready .appearance-switcher,
+html.theme-ready .appearance-option {
   transition:
     background-color var(--duration-material) var(--ease-standard),
     color var(--duration-material) var(--ease-standard),
-    border-color var(--duration-material) var(--ease-standard);
+    border-color var(--duration-material) var(--ease-standard),
+    box-shadow var(--duration-material) var(--ease-standard);
 }
 
 :focus-visible {
@@ -75,109 +58,28 @@ html.theme-ready .apple-glass {
   top: -100px;
   left: var(--page-gutter);
   z-index: 120;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--control-radius);
-  background: var(--accent-gradient);
-  color: #FFFFFF;
-  font-size: var(--text-body);
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background-color: #0e3854;
+  color: #ffffff;
+  font-size: 0.85rem;
   font-weight: 500;
   text-decoration: none;
 }
 
 .skip-link:focus {
-  top: max(var(--space-3), env(safe-area-inset-top));
+  top: max(12px, env(safe-area-inset-top));
 }
 
-/* Typography Role Classes */
-.type-display {
-  font-size: var(--text-display);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.028em;
-  text-wrap: balance;
+/* Minimal Scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
-.type-heading {
-  font-size: var(--text-heading);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.022em;
-  text-wrap: balance;
-}
-
-.type-body {
-  font-size: var(--text-body);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.type-secondary {
-  font-size: var(--text-secondary-size);
-  line-height: 1.4;
-}
-
-/* Compact Centered Application Shell (540px centered layout) */
-.portfolio-shell {
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-  max-width: calc(var(--portfolio-width) + (var(--page-gutter) * 2));
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
-  padding-top: calc(68px + env(safe-area-inset-top));
-  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
-}
-
-.portfolio-main {
-  flex: 1 0 auto;
-}
-
-.portfolio-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
-}
-
-/* Segmented Control inside Island (concentric capsule ends match expanded corner curvature) */
-.segmented-track {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: center;
-  height: 36px;
-  padding: 2px;
-  border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.12);
-}
-
-.segmented-indicator {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc((100% - 4px) / 3);
-  border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.22);
-  transition: transform var(--duration-state) var(--ease-spring);
-  pointer-events: none;
-}
-
-.segmented-track[data-index="0"] .segmented-indicator {
-  transform: translateX(0%);
-}
-.segmented-track[data-index="1"] .segmented-indicator {
-  transform: translateX(100%);
-}
-.segmented-track[data-index="2"] .segmented-indicator {
-  transform: translateX(200%);
-}
-
-/* Hairline Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -188,4 +90,7 @@ html.theme-ready .apple-glass {
 }
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--scrollbar-hover);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }

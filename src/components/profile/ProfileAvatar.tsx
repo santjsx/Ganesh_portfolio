@@ -33,7 +33,7 @@ const SIZE_CONFIG: Record<
       'w-5 h-5 rounded-full border border-white/[0.18] bg-white/[0.12]',
     imgClass: 'object-cover object-[50%_20%]',
     fallbackClass: 'bg-white/[0.14] border-white/[0.12] text-white',
-    textClass: 'text-[length:var(--text-secondary-size)] font-semibold tracking-tight leading-none',
+    textClass: 'text-[10px] font-semibold tracking-tight leading-none',
   },
   island: {
     src: portraitThumb,
@@ -41,9 +41,9 @@ const SIZE_CONFIG: Record<
     height: 192,
     boxClass:
       'w-8 h-8 rounded-[10px] border border-white/[0.16] bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]',
-    imgClass: 'object-cover object-[50%_20%]',
+    imgClass: 'object-cover object-center',
     fallbackClass: 'bg-white/[0.14] border-white/[0.08] text-white',
-    textClass: 'text-[length:var(--text-secondary-size)] font-semibold tracking-tight',
+    textClass: 'text-[11px] font-bold tracking-tight',
   },
   sm: {
     src: portraitThumb,
@@ -51,9 +51,9 @@ const SIZE_CONFIG: Record<
     height: 192,
     boxClass:
       'w-9 h-9 rounded-[10px] border border-[var(--separator)] bg-[var(--surface-secondary)]',
-    imgClass: 'object-cover object-[50%_20%]',
+    imgClass: 'object-cover object-center',
     fallbackClass: 'bg-[var(--surface-secondary)] border-[var(--separator)] text-[var(--text-primary)]',
-    textClass: 'text-[length:var(--text-secondary-size)] font-semibold tracking-tight',
+    textClass: 'text-[12px] font-semibold tracking-tight',
   },
   md: {
     src: portraitThumb,
@@ -61,9 +61,9 @@ const SIZE_CONFIG: Record<
     height: 192,
     boxClass:
       'w-12 h-12 rounded-[14px] border border-[var(--separator)] bg-[var(--surface-secondary)] shadow-[0_2px_8px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)]',
-    imgClass: 'object-cover object-[50%_20%]',
+    imgClass: 'object-cover object-center',
     fallbackClass: 'bg-[var(--surface-secondary)] border-[var(--separator)] text-[var(--text-primary)]',
-    textClass: 'text-[length:var(--text-body)] font-semibold tracking-tight',
+    textClass: 'text-[15px] font-semibold tracking-tight',
   },
   hero: {
     src: portraitFull,
@@ -73,7 +73,7 @@ const SIZE_CONFIG: Record<
       'w-16 h-16 min-[440px]:w-20 min-[440px]:h-20 rounded-[18px] min-[440px]:rounded-[22px] border border-[var(--separator)] bg-[var(--surface-secondary)] shadow-[0_4px_14px_rgba(0,0,0,0.08)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.38)]',
     imgClass: 'object-cover object-[50%_20%]',
     fallbackClass: 'bg-[var(--surface-secondary)] border-[var(--separator)] text-[var(--text-primary)]',
-    textClass: 'text-[length:var(--text-heading)] font-semibold tracking-tight',
+    textClass: 'text-[22px] min-[440px]:text-[26px] font-semibold tracking-tight',
   },
 };
 
@@ -120,8 +120,7 @@ export function ProfileAvatar({
         aria-hidden={decorative || undefined}
         width={cfg.width}
         height={cfg.height}
-        loading={eager || size === 'hero' || size === 'island' || size === 'compact' ? 'eager' : 'lazy'}
-        fetchPriority={size === 'hero' ? 'high' : undefined}
+        loading={eager || size === 'hero' || size === 'island' ? 'eager' : 'lazy'}
         decoding="async"
         draggable={false}
         onError={() => setFailed(true)}

@@ -1,52 +1,42 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-theme-mode="system">
+<html lang="en" data-theme="dark" data-theme-mode="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Ganesh Seshagiri — Backend Developer</title>
+    <title>Ganesh Seshagiri | Backend Developer</title>
     <meta
       name="description"
-      content="Junior backend developer building REST APIs and backend applications using Node.js, Express, and PostgreSQL."
+      content="Backend developer building REST APIs, auth flows, and database backed services. Looking for my first role."
     />
-    <meta property="og:title" content="Ganesh Seshagiri — Backend Developer" />
+    <meta property="og:title" content="Ganesh Seshagiri | Backend Developer" />
     <meta
       property="og:description"
-      content="Junior backend developer building REST APIs and backend applications using Node.js, Express, and PostgreSQL."
+      content="Backend developer building REST APIs, auth flows, and database backed services. Looking for my first role."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ganeshseshagiri.pages.dev/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Ganesh Seshagiri — Backend Developer" />
+    <meta name="twitter:title" content="Ganesh Seshagiri | Backend Developer" />
     <meta
       name="twitter:description"
-      content="Junior backend developer building REST APIs and backend applications using Node.js, Express, and PostgreSQL."
+      content="Backend developer building REST APIs, auth flows, and database backed services. Looking for my first role."
     />
-    <meta name="theme-color" content="#F2F2F7" />
+    <meta name="theme-color" content="#05070a" />
     <link rel="canonical" href="https://ganeshseshagiri.pages.dev/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <!-- Non-render-blocking Geist fallback for Windows and Android devices -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=optional"
       rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap"
     />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=optional"
-        rel="stylesheet"
-      />
-    </noscript>
 
     <!-- Zero-flash System / Light / Dark appearance resolution before first paint -->
     <script>
       (function () {
         try {
           var saved = localStorage.getItem('gs-portfolio-theme') || localStorage.getItem('gs-norden-theme');
-          var mode = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+          var mode = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark';
           var resolved =
             mode === 'system'
               ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -57,7 +47,7 @@
           document.documentElement.setAttribute('data-theme', resolved);
           document.documentElement.style.colorScheme = resolved;
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', resolved === 'dark' ? '#040508' : '#EEF1F6');
+          if (meta) meta.setAttribute('content', resolved === 'dark' ? '#05070a' : '#eaedf2');
         } catch (e) {}
       })();
     </script>

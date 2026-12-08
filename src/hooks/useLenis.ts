@@ -30,8 +30,8 @@ export function useLenis(routeKey: string): { scrollToTop: () => void } {
 
     try {
       lenis = new Lenis({
-        lerp: 0.1,
-        wheelMultiplier: 0.95,
+        lerp: 0.068,
+        wheelMultiplier: 0.88,
         smoothWheel: true,
       });
     } catch {

@@ -16,7 +16,7 @@ export interface AppearanceContextValue {
 const AppearanceContext = createContext<AppearanceContextValue | null>(null);
 
 export function readStoredAppearance(): AppearanceMode {
-  if (typeof window === 'undefined') return 'system';
+  if (typeof window === 'undefined') return 'dark';
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY);
     if (saved === 'system' || saved === 'light' || saved === 'dark') {
@@ -25,7 +25,7 @@ export function readStoredAppearance(): AppearanceMode {
   } catch {
     // localStorage disabled or inaccessible
   }
-  return 'system';
+  return 'dark';
 }
 
 export function getSystemTheme(): ResolvedTheme {
@@ -50,7 +50,7 @@ function applyDocumentTheme(mode: AppearanceMode, resolved: ResolvedTheme): void
     meta.setAttribute('name', 'theme-color');
     document.head.appendChild(meta);
   }
-  meta.setAttribute('content', resolved === 'dark' ? '#040508' : '#EEF1F6');
+  meta.setAttribute('content', resolved === 'dark' ? '#05070a' : '#eaedf2');
 }
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
@@ -99,7 +99,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     const onStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY) {
         const val = event.newValue;
-        setModeState(val === 'light' || val === 'dark' || val === 'system' ? val : 'system');
+        setModeState(val === 'light' || val === 'dark' || val === 'system' ? val : 'dark');
       }
     };
     window.addEventListener('storage', onStorage);
