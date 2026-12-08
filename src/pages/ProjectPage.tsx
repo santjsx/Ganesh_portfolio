@@ -15,19 +15,17 @@ export function ProjectPage() {
 
   if (!project) {
     return (
-      <section className="apple-surface p-4 sm:p-[var(--surface-padding)]">
-        <h1 className="type-heading text-[var(--text-primary)]">
-          Project not found
-        </h1>
-        <p className="mt-[var(--space-2)] type-body text-[var(--text-secondary)]">
+      <section className="ed-card-silver subpage-hero-pad">
+        <h1 className="ed-section-title !mt-0">Project not found</h1>
+        <p className="ed-section-copy">
           No project matched the path{' '}
-          <code className="font-mono text-[var(--text-primary)]">/projects/{slug}</code>.
+          <code className="font-mono text-[var(--silver-ink)]">/projects/{slug}</code>.
         </p>
-        <div className="mt-[var(--space-4)] flex flex-wrap gap-[var(--space-2)]">
-          <Link to="/projects" className="apple-btn apple-btn-primary apple-btn-compact">
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <Link to="/projects" className="ed-pill-btn ed-pill-dark ed-pill-compact">
             Back to Projects
           </Link>
-          <Link to="/" className="apple-btn apple-btn-secondary apple-btn-compact">
+          <Link to="/" className="ed-pill-btn ed-pill-ghost-silver ed-pill-compact">
             Home
           </Link>
         </div>

@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import { PortraitButton } from '@/components/profile/PortraitButton';
 import { PROFILE } from '@/data/profile';
 
 export function AboutPage() {
@@ -9,43 +11,53 @@ export function AboutPage() {
 
   return (
     <>
-      <header className="apple-surface p-4 sm:p-[var(--surface-padding)]">
-        <h1 className="type-heading text-[var(--text-primary)]">
-          About
-        </h1>
+      <header className="ed-card-dark subpage-hero-pad">
+        <div className="flex flex-wrap items-center gap-4">
+          <PortraitButton />
+          <div>
+            <h1 className="ed-display-title">
+              About
+            </h1>
+            <p className="mt-1 text-[0.88rem] text-white/75">
+              {PROFILE.name} — {PROFILE.role}
+            </p>
+          </div>
+        </div>
 
-        <div className="mt-[var(--space-3)] space-y-[var(--space-3)] type-body leading-[1.6] text-[var(--text-secondary)]">
+        <div className="mt-6 space-y-3 text-[0.92rem] leading-[1.68] text-white/80 max-w-[64ch]">
           {PROFILE.about.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
 
-        <div className="mt-[var(--space-4)] flex flex-wrap gap-[var(--space-2)]">
-          <Link to="/projects" className="apple-btn apple-btn-primary apple-btn-compact">
-            View Projects
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <Link to="/projects" className="ed-pill-btn ed-pill-light ed-pill-compact">
+            <span>View Projects</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
-          <Link to="/contact" className="apple-btn apple-btn-secondary apple-btn-compact">
-            Contact
+          <Link to="/contact" className="ed-pill-btn ed-pill-ghost-dark ed-pill-compact">
+            <span>Contact</span>
           </Link>
         </div>
       </header>
 
-      <section aria-label="Profile Summary">
-        <dl className="apple-group m-0">
-          {PROFILE.infoHighlights.map((item) => (
-            <div
-              key={item.label}
-              className="apple-row px-4 py-[var(--space-3)] sm:px-[var(--surface-padding)] flex flex-col min-[380px]:flex-row min-[380px]:items-center min-[380px]:justify-between gap-0.5 min-[380px]:gap-[var(--space-4)]"
-            >
-              <dt className="type-body text-[var(--text-secondary)] shrink-0">
-                {item.label}
-              </dt>
-              <dd className="m-0 type-body font-medium text-[var(--text-primary)] min-[380px]:text-right">
-                {item.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+      <section aria-label="Profile Summary" className="ed-card-silver">
+        <div className="ed-two-col">
+          <div>
+            <h2 className="ed-section-title !mt-0">Profile</h2>
+          </div>
+
+          <dl className="ed-row-list m-0">
+            {PROFILE.infoHighlights.map((item) => (
+              <div key={item.label} className="ed-row-item py-4">
+                <div className="ed-row-grid-head">
+                  <dt className="ed-row-label">{item.label}</dt>
+                  <dd className="ed-row-value m-0">{item.value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
     </>
   );

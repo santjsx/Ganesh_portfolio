@@ -1,30 +1,43 @@
 export interface SkillGroup {
-  readonly id: 'backend' | 'database' | 'auth' | 'tools';
+  readonly id: 'languages' | 'databases' | 'security';
   readonly label: string;
+  readonly items: readonly string[];
   readonly value: string;
 }
 
 export const PROFILE = {
   name: 'Ganesh Seshagiri',
-  initials: 'GS',
-  role: 'Junior Backend Developer',
-  headline: 'Building reliable backend systems.',
+  initials: 'SG',
+  role: 'Backend Developer',
+  headline: 'Building REST APIs, auth flows, and database-backed services.',
   summary:
-    'I build REST APIs and backend applications with Node.js, Express, and PostgreSQL.',
-  availability: 'Open to junior backend roles and internships.',
-  technologies: ['Node.js', 'Express.js', 'PostgreSQL', 'Git'] as const,
+    'Backend developer building REST APIs, auth flows, and database backed services. Looking for my first role.',
+  availability: 'Looking for my first role.',
   about: [
-    "I'm a junior backend developer focused on building structured APIs, working with relational databases, and understanding how server-side applications work.",
-    'I design PostgreSQL schemas, write Express routes and middleware, and verify edge cases and status codes directly with Postman.',
+    'Backend developer building REST APIs, auth flows, and database backed services. Looking for my first role.',
   ] as const,
   infoHighlights: [
-    { label: 'Primary focus', value: 'Backend Development' },
-    { label: 'Workflow', value: 'Schema design, middleware, Postman testing' },
+    { label: 'Role', value: 'Backend Developer' },
+    { label: 'Focus', value: 'REST APIs, auth flows & database backed services' },
   ] as const,
   skillGroups: [
-    { id: 'backend', label: 'Backend Development', value: 'Node.js, Express.js, REST APIs' },
-    { id: 'database', label: 'Database', value: 'PostgreSQL, SQL, Relational Modeling' },
-    { id: 'auth', label: 'Authentication', value: 'JWT, bcrypt, RBAC' },
-    { id: 'tools', label: 'Development Tools', value: 'Git, GitHub, Postman' },
+    {
+      id: 'languages',
+      label: 'Languages & Runtime',
+      items: ['JavaScript', 'TypeScript', 'Node.js'],
+      value: 'JavaScript, TypeScript, Node.js',
+    },
+    {
+      id: 'databases',
+      label: 'Backend & Databases',
+      items: ['Backend Development', 'Express', 'PostgreSQL', 'MongoDB'],
+      value: 'Backend Development, Express, PostgreSQL, MongoDB',
+    },
+    {
+      id: 'security',
+      label: 'Security & Validation',
+      items: ['Authentication & Authorization (JWT)', 'Zod'],
+      value: 'Authentication & Authorization (JWT), Zod',
+    },
   ] satisfies readonly SkillGroup[],
 } as const;
