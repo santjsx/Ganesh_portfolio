@@ -1,0 +1,11 @@
+Dapvatar — Asset Attribution
+
+The memoji artwork included in the "assets" directory is derived from the
+"+1500 Memoji Pack (Community)" by Moein Rabti (@m031n).
+
+  Source:  https://www.figma.com/@m031n
+  License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+           https://creativecommons.org/licenses/by/4.0/
+
+Changes made: assets were renamed, reorganized, and indexed for deterministic
+matching by seed text. No visual modifications were applied to the artwork.
