@@ -1,9 +1,6 @@
 export interface ProjectItem {
   readonly slug: string;
-  readonly legacyId: string;
   readonly title: string;
-  readonly shortTitle: string;
-  readonly shortDescription: string;
   readonly description: string;
   readonly features: readonly string[];
   readonly stack: readonly string[];
@@ -17,11 +14,7 @@ export interface ProjectItem {
 export const PROJECTS: readonly ProjectItem[] = [
   {
     slug: 'fullstack-ledger',
-    legacyId: 'fullstack_ledger',
     title: 'Fullstack Ledger',
-    shortTitle: 'Fullstack Ledger',
-    shortDescription:
-      'A banking app that calculates balances from ledger entries and prevents duplicate transfers when a request is retried.',
     description:
       'A banking app that calculates balances from ledger entries and prevents duplicate transfers when a request is retried.',
     features: [
@@ -39,11 +32,3 @@ export const PROJECTS: readonly ProjectItem[] = [
     },
   },
 ] as const;
-
-export function getProjectBySlug(slug: string | undefined): ProjectItem | undefined {
-  if (!slug) return undefined;
-  const normalized = slug.toLowerCase();
-  return PROJECTS.find(
-    (p) => p.slug === normalized || p.legacyId === normalized,
-  );
-}

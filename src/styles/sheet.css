@@ -470,11 +470,17 @@
 }
 
 .profile-avatar-img {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--surface);
+  font-size: 1.5rem;
+  font-weight: 600;
   width: 84px;
   height: 84px;
   border-radius: inherit;
-  border-color: var(--border-strong);
-  box-shadow: none;
+  border: 1px solid var(--border-strong);
   transition: border-color 180ms var(--ease-out);
 }
 

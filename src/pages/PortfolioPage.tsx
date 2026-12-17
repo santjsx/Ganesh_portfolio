@@ -91,7 +91,6 @@ export function PortfolioPage() {
   const { feedback, notify } = useFeedback();
   const { scrollToTop, scrollToTarget } = useLenis();
 
-  const stackItems = PROFILE.skillGroups.flatMap((group) => group.items);
   const activeLabel =
     SECTIONS.find((section) => section.id === activeSection)?.label ?? 'Profile';
 
@@ -277,7 +276,6 @@ export function PortfolioPage() {
       </a>
 
       <div className="page-frame">
-        {/* Desktop left rail */}
         {!isMobile && (
           <aside className="rail" aria-label="Section navigation">
             <div className="rail-nav-wrap">
@@ -318,7 +316,6 @@ export function PortfolioPage() {
           </aside>
         )}
 
-        {/* Open-canvas single-page sheet */}
         <main id="main-content" tabIndex={-1} className="sheet sheet-stagger">
           <section
             id="profile"
@@ -332,15 +329,10 @@ export function PortfolioPage() {
                 onClick={handlePfpClick}
                 data-acknowledged={reply !== null}
                 aria-description="Tap to say hello"
-                aria-label={`${PROFILE.name}`}
+                aria-label={PROFILE.name}
                 className="profile-avatar-btn"
               >
-                <ProfileAvatar
-                  size="hero"
-                  eager
-                  alt={`Portrait of ${PROFILE.name}`}
-                  className="profile-avatar-img"
-                />
+                <ProfileAvatar />
               </button>
               <span role="status" aria-atomic="true" className="portrait-response">
                 {reply !== null && (
@@ -378,13 +370,12 @@ export function PortfolioPage() {
             <p className="profile-headline">{PROFILE.headline}</p>
           </section>
 
-          {/* Minimal, Uncategorized Stack */}
           <section id="stack" aria-label="Stack" className="sheet-section">
             <div className="sheet-row">
               <h2 className="row-label">Stack</h2>
               <div className="row-content">
                 <div className="stack-list">
-                  {stackItems.map((item) => {
+                  {PROFILE.stack.map((item) => {
                     const isSelected = isTechMatch(selectedTech, item);
                     const isDimmed = selectedTech !== null && !isSelected;
                     return (
@@ -406,7 +397,6 @@ export function PortfolioPage() {
             </div>
           </section>
 
-          {/* Compact & Scalable Projects */}
           <section id="projects" aria-label="Projects" className="sheet-section">
             <div className="sheet-row">
               <h2 className="row-label">Projects</h2>
@@ -506,27 +496,23 @@ export function PortfolioPage() {
             </div>
           </section>
 
-          {/* About */}
           <section id="about" aria-label="About" className="sheet-section">
             <div className="sheet-row">
               <h2 className="row-label">About</h2>
               <div className="row-content">
-                <p className="row-prose">
-                  I build Node.js APIs. In Fullstack Ledger, I designed the transfer logic so
-                  retrying a request won’t move money twice.
-                </p>
+                <p className="row-prose">{PROFILE.about}</p>
               </div>
             </div>
             <div className="sheet-row">
               <h2 className="row-label">Role</h2>
               <div className="row-content">
-                <p className="row-prose">Looking for my first backend role</p>
+                <p className="row-prose">{PROFILE.targetRole}</p>
               </div>
             </div>
             <div className="sheet-row">
               <h2 className="row-label">Focus</h2>
               <div className="row-content">
-                <p className="row-prose">Authentication, REST APIs and database design</p>
+                <p className="row-prose">{PROFILE.focus}</p>
               </div>
             </div>
           </section>
@@ -541,7 +527,6 @@ export function PortfolioPage() {
             </div>
           </section>
 
-          {/* Contact */}
           <section id="contact" aria-label="Contact" className="sheet-section">
             <div className="sheet-row">
               <h2 className="row-label">Contact</h2>
@@ -600,7 +585,7 @@ export function PortfolioPage() {
                       <TechLogoImg name="LinkedIn" size={17} />
                       <span className="channel-meta">
                         <span className="channel-title">LinkedIn</span>
-                        <span className="channel-handle">linkedin.com/in/sganesh15</span>
+                        <span className="channel-handle">{LINKS.linkedin.replace('https://www.', '')}</span>
                       </span>
                       <ArrowUpRight size={15} aria-hidden="true" className="channel-arrow" />
                     </a>
@@ -632,7 +617,6 @@ export function PortfolioPage() {
         </main>
       </div>
 
-      {/* Mobile Floating Dock + Expandable Navigation Panel */}
       {isMobile && (
         <>
           <div

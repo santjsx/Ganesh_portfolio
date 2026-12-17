@@ -290,7 +290,7 @@ describe('Feedback coordination & clipboard fallback', () => {
 
 describe('ProfileAvatar fallback', () => {
   it('falls back gracefully to GS monogram when image loading fails', () => {
-    render(<ProfileAvatar size="hero" alt="Portrait of Ganesh Seshagiri" />);
+    render(<ProfileAvatar />);
     const img = screen.getByRole('img', { name: 'Portrait of Ganesh Seshagiri' });
     expect(img).toBeInTheDocument();
     fireEvent.error(img);

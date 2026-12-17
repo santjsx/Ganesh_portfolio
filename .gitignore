@@ -23,3 +23,11 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Local tooling and environment files
+.impeccable/
+.wrangler/
+.env
+.env.*
+!.env.example
+coverage/

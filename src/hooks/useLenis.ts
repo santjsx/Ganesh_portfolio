@@ -83,20 +83,6 @@ export function useLenis() {
     };
   }, [reducedMotion]);
 
-  const restoreScroll = useCallback((top: number) => {
-    const lenis = lenisRef.current;
-    if (lenis) {
-      lenis.resize();
-      lenis.scrollTo(top, { immediate: true, force: true });
-    } else if (typeof window.scrollTo === 'function') {
-      try {
-        window.scrollTo({ top, behavior: 'instant' });
-      } catch {
-        window.scrollTo(0, top);
-      }
-    }
-  }, []);
-
   const scrollToTarget = useCallback(
     (target: string | number) => {
       if (typeof window === 'undefined') return;
@@ -126,5 +112,5 @@ export function useLenis() {
     scrollToTarget(0);
   }, [scrollToTarget]);
 
-  return { scrollToTop, scrollToTarget, restoreScroll };
+  return { scrollToTop, scrollToTarget };
 }
