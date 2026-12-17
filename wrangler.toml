@@ -1,6 +1,9 @@
-name = "ganesh-portfolio"
+name = "sganesh"
+pages_build_output_dir = "dist"
 compatibility_date = "2026-11-24"
 
-[assets]
-directory = "dist"
-not_found_handling = "single-page-application"
+# Preview deployments must never write to the live portfolio.
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "sganesh-portfolio"
+database_id = "98be14d0-d981-43f8-867c-a0e01f01f9aa"

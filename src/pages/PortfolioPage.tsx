@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -14,6 +15,7 @@ import {
   Copy,
   Heart,
   Menu,
+  Link2,
   Plus,
 } from 'lucide-react';
 import { TechLogoImg } from '@/components/icons/BrandIcons';
@@ -21,23 +23,13 @@ import { PortraitGreeting, type PortraitTopic } from '@/components/profile/Portr
 import { Signature } from '@/components/Signature';
 import { Interests } from '@/components/Interests';
 import { ThemeSwitcher } from '@/components/ThemeControl';
-import { LINKS } from '@/data/links';
-import { PROFILE } from '@/data/profile';
-import { PROJECTS } from '@/data/projects';
+import { initialContent, sections } from '@/data/content';
+import type { Portfolio } from '@/data/schema';
 import { useFeedback } from '@/features/feedback/FeedbackContext';
 import { useClipboard } from '@/hooks/useClipboard';
 import { useLenis } from '@/hooks/useLenis';
 
-type SectionId = 'profile' | 'stack' | 'projects' | 'about' | 'likes' | 'contact';
-
-const SECTIONS: readonly { id: SectionId; label: string }[] = [
-  { id: 'profile', label: 'Profile' },
-  { id: 'stack', label: 'Stack' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'about', label: 'About' },
-  { id: 'likes', label: 'Likes' },
-  { id: 'contact', label: 'Contact' },
-];
+type SectionId = (typeof sections)[number]['id'];
 
 const MOBILE_QUERY = '(max-width: 859px)';
 
@@ -71,9 +63,25 @@ function isTechMatch(a: string | null, b: string): boolean {
   return normalizeTechKey(a) === normalizeTechKey(b);
 }
 
-export function PortfolioPage() {
+export function PortfolioPage({ content = initialContent }: { content?: Portfolio }) {
+  const { profile: PROFILE, projects: PROJECTS, contacts } = content;
+  const SECTIONS = useMemo(
+    () =>
+      sections.filter(({ id }) => {
+        if (content.hidden.includes(id)) return false;
+        if (id === 'stack') return PROFILE.stack.length > 0;
+        if (id === 'projects') return PROJECTS.length > 0;
+        if (id === 'contact') return contacts.length > 0;
+        if (id === 'about') return Boolean(PROFILE.about || PROFILE.focus || PROFILE.targetRole);
+        return true;
+      }),
+    [content.hidden, PROFILE, PROJECTS, contacts],
+  );
+  const visible = (id: SectionId) => SECTIONS.some((s) => s.id === id);
+  const [copiedId, setCopiedId] = useState('');
+
   const isMobile = useSyncExternalStore(subscribeViewport, getMobileSnapshot, () => false);
-  const [activeSection, setActiveSection] = useState<SectionId>('profile');
+  const [activeSection, setActiveSection] = useState<SectionId>(SECTIONS[0].id);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedTech, setSelectedTech] = useState<string | null>(null);
   const [openProjectSlug, setOpenProjectSlug] = useState<string | null>(null);
@@ -89,8 +97,7 @@ export function PortfolioPage() {
   const { feedback, notify } = useFeedback();
   const { scrollToTop, scrollToTarget } = useLenis();
 
-  const activeLabel =
-    SECTIONS.find((section) => section.id === activeSection)?.label ?? 'Profile';
+  const activeLabel = SECTIONS.find((section) => section.id === activeSection)?.label ?? 'Profile';
 
   useEffect(() => {
     return () => {
@@ -186,7 +193,7 @@ export function PortfolioPage() {
       window.removeEventListener('wheel', clearNavLock);
       window.removeEventListener('touchstart', clearNavLock);
     };
-  }, []);
+  }, [SECTIONS]);
 
   useLayoutEffect(() => {
     const nav = railNavRef.current;
@@ -198,7 +205,7 @@ export function PortfolioPage() {
     );
     const measuredTop = activeLink ? activeLink.offsetTop : 0;
     setMarkerY(measuredTop > 0 || idx === 0 ? measuredTop : idx * 32);
-  }, [activeSection, isMobile]);
+  }, [activeSection, isMobile, SECTIONS]);
 
   const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => {
     event.preventDefault();
@@ -222,8 +229,9 @@ export function PortfolioPage() {
     return latest;
   };
 
-  const handleCopyEmail = async () => {
-    const ok = await emailCopy.copy(LINKS.email);
+  const handleCopyEmail = async (id: string, value: string) => {
+    setCopiedId(id);
+    const ok = await emailCopy.copy(value);
     if (ok) topic.current = 'email';
     notify(
       ok ? 'Email copied' : 'Select the email address to copy it manually',
@@ -287,262 +295,295 @@ export function PortfolioPage() {
         )}
 
         <main id="main-content" tabIndex={-1} className="sheet sheet-stagger">
-          <section
-            id="profile"
-            aria-labelledby="profile-name"
-            className="profile-section sheet-section"
-          >
-            <PortraitGreeting takeTopic={takeTopic} />
+          {visible('profile') && (
+            <section
+              id="profile"
+              aria-labelledby="profile-name"
+              className="profile-section sheet-section"
+            >
+              <PortraitGreeting profile={PROFILE} takeTopic={takeTopic} />
 
-            <div className="profile-identity">
-              <h1
-                id="profile-name"
-                className="profile-name"
-              >
-                {PROFILE.name}
-              </h1>
-              <p className="profile-role">
-                {PROFILE.role}<span aria-hidden="true">{'\u00a0{}'}</span>
-              </p>
-            </div>
+              <div className="profile-identity">
+                <h1 id="profile-name" className="profile-name">
+                  {PROFILE.name}
+                </h1>
+                <p className="profile-role">
+                  {PROFILE.role}
+                  <span aria-hidden="true">{'\u00a0{}'}</span>
+                </p>
+              </div>
 
-            <div className="profile-status">
-              <span className="status-dot" aria-hidden="true" />
-              <span>Open to work</span>
-              <span aria-hidden="true">·</span>
-              <span>{PROFILE.availability}</span>
-            </div>
+              {(PROFILE.status || PROFILE.availability) && (
+                <div className="profile-status">
+                  {PROFILE.status && (
+                    <>
+                      <span className="status-dot" aria-hidden="true" />
+                      <span>{PROFILE.status}</span>
+                    </>
+                  )}
+                  {PROFILE.status && PROFILE.availability && <span aria-hidden="true">·</span>}
+                  <span>{PROFILE.availability}</span>
+                </div>
+              )}
 
-            <p className="profile-headline">{PROFILE.headline}</p>
-          </section>
+              <p className="profile-headline">{PROFILE.headline}</p>
+            </section>
+          )}
 
-          <section id="stack" aria-label="Stack" className="sheet-section">
-            <div className="sheet-row">
-              <h2 className="row-label">Stack</h2>
-              <div className="row-content">
-                <div className="stack-list">
-                  {PROFILE.stack.map((item) => {
-                    const isSelected = isTechMatch(selectedTech, item);
-                    const isDimmed = selectedTech !== null && !isSelected;
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        aria-pressed={isSelected}
-                        data-dimmed={isDimmed}
-                        onClick={() => toggleTech(item)}
-                        className="stack-item"
-                      >
-                        <TechLogoImg name={item} size={16} />
-                        <span>{item}</span>
-                      </button>
-                    );
-                  })}
+          {visible('stack') && (
+            <section id="stack" aria-label="Stack" className="sheet-section">
+              <div className="sheet-row">
+                <h2 className="row-label">Stack</h2>
+                <div className="row-content">
+                  <div className="stack-list">
+                    {PROFILE.stack.map((item) => {
+                      const isSelected = isTechMatch(selectedTech, item);
+                      const isDimmed = selectedTech !== null && !isSelected;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          aria-pressed={isSelected}
+                          data-dimmed={isDimmed}
+                          onClick={() => toggleTech(item)}
+                          className="stack-item"
+                        >
+                          <TechLogoImg name={item} size={16} />
+                          <span>{item}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
-          <section id="projects" aria-label="Projects" className="sheet-section">
-            <div className="sheet-row">
-              <h2 className="row-label">Projects</h2>
-              <div className="row-content">
-                <div className="projects-list">
-                  {PROJECTS.map((project) => {
-                    const isOpen = openProjectSlug === project.slug;
-                    const matchesSelected =
-                      selectedTech === null ||
-                      project.stack.some((tech) => isTechMatch(selectedTech, tech));
+          {visible('projects') && (
+            <section id="projects" aria-label="Projects" className="sheet-section">
+              <div className="sheet-row">
+                <h2 className="row-label">Projects</h2>
+                <div className="row-content">
+                  <div className="projects-list">
+                    {PROJECTS.map((project) => {
+                      const isOpen = openProjectSlug === project.slug;
+                      const expandable = !!(
+                        project.features.length || project.details.architecture
+                      );
+                      const matchesSelected =
+                        selectedTech === null ||
+                        project.stack.some((tech) => isTechMatch(selectedTech, tech));
 
-                    return (
-                      <article
-                        key={project.slug}
-                        data-dimmed={!matchesSelected}
-                        className="project-entry"
-                      >
-                        <div className="project-header">
-                          <div className="project-title-group">
-                            <button
-                              type="button"
-                              aria-expanded={isOpen}
-                              onClick={() => toggleProject(project.slug)}
-                              className="project-title-btn"
-                            >
-                              <span>{project.title}</span>
-                              <Plus size={14} aria-hidden="true" />
-                            </button>
-                          </div>
+                      return (
+                        <article
+                          key={project.slug}
+                          data-dimmed={!matchesSelected}
+                          className="project-entry"
+                        >
+                          <div className="project-header">
+                            <div className="project-title-group">
+                              <button
+                                type="button"
+                                disabled={!expandable}
+                                aria-expanded={expandable ? isOpen : undefined}
+                                onClick={() => toggleProject(project.slug)}
+                                className="project-title-btn"
+                              >
+                                <span>{project.title}</span>
+                                {expandable && <Plus size={14} aria-hidden="true" />}
+                              </button>
+                            </div>
 
-                          <div className="project-links">
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="project-ext-link"
-                            >
-                              <span>Live Demo</span>
-                              <ArrowUpRight size={13} aria-hidden="true" />
-                            </a>
-                            <a
-                              href={project.repoUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="project-ext-link"
-                            >
-                              <span>GitHub</span>
-                              <ArrowUpRight size={13} aria-hidden="true" />
-                            </a>
-                          </div>
-                        </div>
-
-                        <p className="project-desc">{project.description}</p>
-
-                        <div className="project-meta-strip">
-                          <div
-                            className="project-stack-row"
-                            role="group"
-                            aria-label={`${project.title} stack`}
-                          >
-                            {project.stack.map((tech) => {
-                              const active = isTechMatch(selectedTech, tech);
-                              return (
-                                <button
-                                  key={tech}
-                                  type="button"
-                                  data-active={active}
-                                  aria-pressed={active}
-                                  onClick={() => toggleTech(tech)}
-                                  className="project-stack-link"
+                            <div className="project-links">
+                              {project.liveUrl && (
+                                <a
+                                  href={project.liveUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="project-ext-link"
                                 >
-                                  <TechLogoImg name={tech} size={14} />
-                                  <span>{tech}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="disclosure-panel" data-open={isOpen}>
-                          <div className="disclosure-inner">
-                            <div className="disclosure-body">
-                              <ul className="disclosure-features">
-                                {project.features.map((feature) => (
-                                  <li key={feature}>{feature}</li>
-                                ))}
-                              </ul>
-                              <p className="disclosure-arch">{project.details.architecture}</p>
+                                  <span>Live Demo</span>
+                                  <ArrowUpRight size={13} aria-hidden="true" />
+                                </a>
+                              )}
+                              {project.repoUrl && (
+                                <a
+                                  href={project.repoUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="project-ext-link"
+                                >
+                                  <span>GitHub</span>
+                                  <ArrowUpRight size={13} aria-hidden="true" />
+                                </a>
+                              )}
                             </div>
                           </div>
+
+                          <p className="project-desc">{project.description}</p>
+
+                          <div className="project-meta-strip">
+                            <div
+                              className="project-stack-row"
+                              role="group"
+                              aria-label={`${project.title} stack`}
+                            >
+                              {project.stack.map((tech) => {
+                                const active = isTechMatch(selectedTech, tech);
+                                return (
+                                  <button
+                                    key={tech}
+                                    type="button"
+                                    data-active={active}
+                                    aria-pressed={active}
+                                    onClick={() => toggleTech(tech)}
+                                    className="project-stack-link"
+                                  >
+                                    <TechLogoImg name={tech} size={14} />
+                                    <span>{tech}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="disclosure-panel" data-open={isOpen}>
+                            <div className="disclosure-inner">
+                              <div className="disclosure-body">
+                                <ul className="disclosure-features">
+                                  {project.features.map((feature) => (
+                                    <li key={feature}>{feature}</li>
+                                  ))}
+                                </ul>
+                                <p className="disclosure-arch">{project.details.architecture}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {visible('about') && (
+            <section id="about" aria-label="About" className="sheet-section">
+              {PROFILE.about && (
+                <div className="sheet-row">
+                  <h2 className="row-label">About</h2>
+                  <div className="row-content">
+                    <p className="row-prose">{PROFILE.about}</p>
+                  </div>
+                </div>
+              )}
+              {PROFILE.targetRole && (
+                <div className="sheet-row">
+                  <h2 className="row-label">Role</h2>
+                  <div className="row-content">
+                    <p className="row-prose">{PROFILE.targetRole}</p>
+                  </div>
+                </div>
+              )}
+              {PROFILE.focus && (
+                <div className="sheet-row">
+                  <h2 className="row-label">Focus</h2>
+                  <div className="row-content">
+                    <p className="row-prose">{PROFILE.focus}</p>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {visible('likes') && (
+            <section id="likes" aria-labelledby="likes-heading" className="sheet-section">
+              <div className="sheet-row">
+                <h2 id="likes-heading" className="row-label likes-heading">
+                  Things I like
+                  <Heart size={14} fill="currentColor" aria-hidden="true" />
+                </h2>
+                <Interests
+                  onClap={() => {
+                    topic.current = 'movies';
+                  }}
+                />
+              </div>
+            </section>
+          )}
+
+          {visible('contact') && (
+            <section id="contact" aria-label="Contact" className="sheet-section">
+              <div className="sheet-row">
+                <h2 className="row-label">Contact</h2>
+                <div className="row-content">
+                  <div className="channel-list">
+                    {contacts.map(({ id, kind, value, label }) => {
+                      const email = kind === 'email';
+                      const icon = email
+                        ? 'Gmail'
+                        : /^(www\.)?github\.com$/.test(new URL(value).hostname)
+                          ? 'GitHub'
+                          : /^(www\.)?linkedin\.com$/.test(new URL(value).hostname)
+                            ? 'LinkedIn'
+                            : null;
+                      return (
+                        <div className="channel-row" key={id}>
+                          <a
+                            className="channel-link"
+                            href={email ? 'mailto:' + value : value}
+                            target={email ? undefined : '_blank'}
+                            rel="noreferrer"
+                          >
+                            {icon ? (
+                              <TechLogoImg name={icon} size={17} />
+                            ) : (
+                              <Link2 size={17} aria-hidden="true" />
+                            )}
+                            <span className="channel-meta">
+                              <span className="channel-title">{label}</span>
+                              <span className="channel-handle">
+                                {value.replace(/^https?:\/\/(www\.)?/, '')}
+                              </span>
+                            </span>
+                            {!email && (
+                              <ArrowUpRight
+                                size={15}
+                                aria-hidden="true"
+                                className="channel-arrow"
+                              />
+                            )}
+                          </a>
+                          {email && (
+                            <button
+                              type="button"
+                              className="channel-action"
+                              aria-label={'Copy ' + label.toLowerCase()}
+                              onClick={() => handleCopyEmail(id, value)}
+                            >
+                              {copiedId === id && emailCopy.status === 'copied' ? (
+                                <Check size={15} />
+                              ) : (
+                                <Copy size={15} />
+                              )}
+                            </button>
+                          )}
                         </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section id="about" aria-label="About" className="sheet-section">
-            <div className="sheet-row">
-              <h2 className="row-label">About</h2>
-              <div className="row-content">
-                <p className="row-prose">{PROFILE.about}</p>
-              </div>
-            </div>
-            <div className="sheet-row">
-              <h2 className="row-label">Role</h2>
-              <div className="row-content">
-                <p className="row-prose">{PROFILE.targetRole}</p>
-              </div>
-            </div>
-            <div className="sheet-row">
-              <h2 className="row-label">Focus</h2>
-              <div className="row-content">
-                <p className="row-prose">{PROFILE.focus}</p>
-              </div>
-            </div>
-          </section>
-
-          <section id="likes" aria-labelledby="likes-heading" className="sheet-section">
-            <div className="sheet-row">
-              <h2 id="likes-heading" className="row-label likes-heading">
-                Things I like
-                <Heart size={14} fill="currentColor" aria-hidden="true" />
-              </h2>
-              <Interests onClap={() => { topic.current = 'movies'; }} />
-            </div>
-          </section>
-
-          <section id="contact" aria-label="Contact" className="sheet-section">
-            <div className="sheet-row">
-              <h2 className="row-label">Contact</h2>
-              <div className="row-content">
-                <div className="channel-list">
-                  <div className="channel-row">
-                    <a href={`mailto:${LINKS.email}`} className="channel-link">
-                      <TechLogoImg name="Gmail" size={17} />
-                      <span className="channel-meta">
-                        <span className="channel-title">Email</span>
-                        <span className="channel-handle select-all">{LINKS.email}</span>
-                      </span>
-                    </a>
-                    <button
-                      type="button"
-                      aria-label="Copy email"
-                      data-testid="copy-email-btn"
-                      onClick={handleCopyEmail}
-                      className="channel-action"
-                    >
-                      {emailCopy.status === 'copied' ? (
-                        <span className="copy-icon-enter">
-                          <Check size={15} />
-                        </span>
-                      ) : (
-                        <Copy size={15} />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="channel-row">
-                    <a
-                      href={LINKS.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="channel-link"
-                    >
-                      <TechLogoImg name="GitHub" size={17} />
-                      <span className="channel-meta">
-                        <span className="channel-title">GitHub</span>
-                        <span className="channel-handle">
-                          {LINKS.github.replace('https://', '')}
-                        </span>
-                      </span>
-                      <ArrowUpRight size={15} aria-hidden="true" className="channel-arrow" />
-                    </a>
-                  </div>
-
-                  <div className="channel-row">
-                    <a
-                      href={LINKS.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="channel-link"
-                    >
-                      <TechLogoImg name="LinkedIn" size={17} />
-                      <span className="channel-meta">
-                        <span className="channel-title">LinkedIn</span>
-                        <span className="channel-handle">{LINKS.linkedin.replace('https://www.', '')}</span>
-                      </span>
-                      <ArrowUpRight size={15} aria-hidden="true" className="channel-arrow" />
-                    </a>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           <footer className="sheet-footer">
-            <Signature onReplay={() => { topic.current = 'signature'; }} />
+            <Signature
+              onReplay={() => {
+                topic.current = 'signature';
+              }}
+            />
             <button
               type="button"
               onClick={() => {
@@ -577,7 +618,8 @@ export function PortfolioPage() {
             role="region"
             aria-label="Mobile navigation"
             onBlur={(event) => {
-              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMobileNavOpen(false);
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+                setMobileNavOpen(false);
             }}
           >
             <nav
@@ -621,7 +663,9 @@ export function PortfolioPage() {
                 className="mobile-dock-trigger"
               >
                 <Menu size={16} aria-hidden="true" />
-                <span key={activeSection} className="mobile-dock-label">{activeLabel}</span>
+                <span key={activeSection} className="mobile-dock-label">
+                  {activeLabel}
+                </span>
                 <ChevronUp size={15} aria-hidden="true" className="mobile-dock-chevron" />
               </button>
             </div>

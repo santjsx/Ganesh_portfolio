@@ -1496,3 +1496,5 @@
     transition-duration: 140ms;
   }
 }
+
+.sheet-section { overflow-wrap: anywhere; }

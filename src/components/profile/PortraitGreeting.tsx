@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { PROFILE } from '@/data/profile';
+import type { Portfolio } from '@/data/schema';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { ProfileAvatar } from './ProfileAvatar';
 
@@ -12,10 +12,10 @@ const topics = {
 
 export type PortraitTopic = keyof typeof topics | { tech: string };
 
-function greetings(hour: number) {
+function greetings(hour: number, name: string) {
   if (hour < 5) return ['Still up too?', 'Late night or early start?'];
-  if (hour < 12) return ['Morning! I’m Ganesh.', 'Good morning! Chai?'];
-  if (hour < 17) return ['Hey, how’s your day going?', 'Hey! I’m Ganesh.'];
+  if (hour < 12) return [`Morning! I’m ${name}.`, 'Good morning! Chai?'];
+  if (hour < 17) return ['Hey, how’s your day going?', `Hey! I’m ${name}.`];
   if (hour < 21) return ['Evening! Time for chai?', 'Hey, how was your day?'];
   return ['Movie night?', 'Hey, winding down too?'];
 }
@@ -40,7 +40,13 @@ function chooseReply(options: string[], recent: string[]) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export function PortraitGreeting({ takeTopic }: { takeTopic: () => PortraitTopic | null }) {
+export function PortraitGreeting({
+  profile,
+  takeTopic,
+}: {
+  profile: Portfolio['profile'];
+  takeTopic: () => PortraitTopic | null;
+}) {
   const reduced = useReducedMotion();
   const [reply, setReply] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -60,15 +66,25 @@ export function PortraitGreeting({ takeTopic }: { takeTopic: () => PortraitTopic
     const localTime = new Date(now);
     let options: string[];
     if (context) {
-      options = typeof context === 'string'
-        ? topics[context]
-        : [`Into ${context.tech} too?`, `What are you building with ${context.tech}?`];
+      options =
+        typeof context === 'string'
+          ? topics[context]
+          : [`Into ${context.tech} too?`, `What are you building with ${context.tech}?`];
     } else if (!chat.lastTap) {
-      options = greetings(localTime.getHours());
+      options = greetings(localTime.getHours(), profile.name.split(' ')[0]);
     } else if (gap < 850) {
-      options = ['You’re quick!', 'Knock, knock!', 'Okay, I’m listening.', 'Testing my response time?'];
+      options = [
+        'You’re quick!',
+        'Knock, knock!',
+        'Okay, I’m listening.',
+        'Testing my response time?',
+      ];
     } else if (gap > 45000) {
-      options = ['Welcome back!', 'Find anything interesting?', ...greetings(localTime.getHours())];
+      options = [
+        'Welcome back!',
+        'Find anything interesting?',
+        ...greetings(localTime.getHours(), profile.name.split(' ')[0]),
+      ];
     } else if ([0, 6].includes(localTime.getDay())) {
       options = ['Any weekend plans?', 'Weekend movie pick?', ...smallTalk];
     } else {
@@ -88,12 +104,15 @@ export function PortraitGreeting({ takeTopic }: { takeTopic: () => PortraitTopic
     const side = event.detail && rect.width ? (event.clientX - rect.left) / rect.width - 0.5 : 0;
     const tilt = Math.round(side * 10);
     const portrait = button.querySelector('.profile-avatar-img');
-    portrait?.animate?.([
-      { transform: 'none' },
-      { transform: `translateY(3px) rotate(${tilt}deg) scale(.97)`, offset: 0.28 },
-      { transform: `translateY(-2px) rotate(${-tilt / 2}deg) scale(1.03)`, offset: 0.65 },
-      { transform: 'none' },
-    ], { duration: gap < 850 ? 260 : 430, easing: 'ease-in-out' });
+    portrait?.animate?.(
+      [
+        { transform: 'none' },
+        { transform: `translateY(3px) rotate(${tilt}deg) scale(.97)`, offset: 0.28 },
+        { transform: `translateY(-2px) rotate(${-tilt / 2}deg) scale(1.03)`, offset: 0.65 },
+        { transform: 'none' },
+      ],
+      { duration: gap < 850 ? 260 : 430, easing: 'ease-in-out' },
+    );
     setReply('');
     const delay = gap < 850 ? 160 : 180 + line.length * 7 + Math.random() * 120;
     timer.current = window.setTimeout(deliver, delay);
@@ -107,10 +126,10 @@ export function PortraitGreeting({ takeTopic }: { takeTopic: () => PortraitTopic
         onClick={sayHello}
         data-acknowledged={reply !== null}
         aria-description="Tap to say hello"
-        aria-label={PROFILE.name}
+        aria-label={profile.name}
         className="profile-avatar-btn"
       >
-        <ProfileAvatar />
+        <ProfileAvatar profile={profile} />
       </button>
       <span role="status" aria-atomic="true" className="portrait-response">
         {reply !== null && (
@@ -119,7 +138,13 @@ export function PortraitGreeting({ takeTopic }: { takeTopic: () => PortraitTopic
             className="portrait-bubble"
             style={reply ? { animationDelay: `0ms, ${readingTime(reply) - 220}ms` } : undefined}
           >
-            {reply || <span className="portrait-typing" aria-hidden="true"><i /><i /><i /></span>}
+            {reply || (
+              <span className="portrait-typing" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
           </span>
         )}
       </span>

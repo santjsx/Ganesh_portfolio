@@ -5,14 +5,19 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    fs: {
+      deny: ['.env', '.env.*', '**/.dev.vars*', '**/.wrangler/**', '*.{crt,pem}', '**/.git/**'],
+    },
+  },
   resolve: {
     alias: {
-      '@': path.resolve(import.meta.dirname, 'src')
-    }
+      '@': path.resolve(import.meta.dirname, 'src'),
+    },
   },
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./src/test/setup.ts']
-  }
+    setupFiles: ['./src/test/setup.ts'],
+  },
 });
