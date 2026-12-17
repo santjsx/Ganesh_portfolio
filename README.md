@@ -6,7 +6,7 @@
 
 <p>A compact personal portfolio inspired by iOS, macOS, and Apple's Human Interface Guidelines.</p>
 
-<p><a href="https://ganeshseshagiri.pages.dev/">Live Website</a></p>
+<p><a href="https://sganesh.is-a.dev/">Live Website</a></p>
 
 </div>
 
@@ -142,4 +142,4 @@ No environment variables are required to run or build the application locally.
 
 ## Contact
 
-[Portfolio](https://ganeshseshagiri.pages.dev/) · [GitHub](https://github.com/Ganesh-Seshagiri) · [LinkedIn](https://www.linkedin.com/in/sganesh15) · [heygannu15@gmail.com](mailto:heygannu15@gmail.com)
+[Portfolio](https://sganesh.is-a.dev/) · [GitHub](https://github.com/Ganesh-Seshagiri) · [LinkedIn](https://www.linkedin.com/in/sganesh15) · [heygannu15@gmail.com](mailto:heygannu15@gmail.com)

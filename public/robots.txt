@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ganeshseshagiri.pages.dev/sitemap.xml
+Sitemap: https://sganesh.is-a.dev/sitemap.xml
