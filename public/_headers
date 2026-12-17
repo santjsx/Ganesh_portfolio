@@ -9,7 +9,7 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/favicon.svg
+/gannu.png
   Cache-Control: public, max-age=86400
 
 /index.html

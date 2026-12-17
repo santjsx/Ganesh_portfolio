@@ -95,10 +95,6 @@ export function PortfolioPage() {
     SECTIONS.find((section) => section.id === activeSection)?.label ?? 'Profile';
 
   useEffect(() => {
-    document.title = `${PROFILE.name} — ${PROFILE.role}`;
-  }, []);
-
-  useEffect(() => {
     return () => {
       if (pfpTimerRef.current !== null) {
         window.clearTimeout(pfpTimerRef.current);
