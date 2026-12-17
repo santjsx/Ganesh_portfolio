@@ -77,7 +77,7 @@ export function PortfolioPage() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedTech, setSelectedTech] = useState<string | null>(null);
   const [openProjectSlug, setOpenProjectSlug] = useState<string | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0.14);
+  const progressRef = useRef<HTMLDivElement>(null);
   const [markerY, setMarkerY] = useState(0);
   const [reply, setReply] = useState<string | null>(null);
   const taps = useRef({ time: 0, count: 0 });
@@ -140,10 +140,9 @@ export function PortfolioPage() {
       const viewHeight = window.innerHeight;
       const maxScroll = Math.max(0, docHeight - viewHeight);
 
-      if (maxScroll > 0) {
-        setScrollProgress(Math.min(1, Math.max(0.14, scrollY / maxScroll)));
-      } else {
-        setScrollProgress(1);
+      if (progressRef.current) {
+        const progress = maxScroll ? Math.min(1, Math.max(0.14, scrollY / maxScroll)) : 1;
+        progressRef.current.style.setProperty('--scroll-progress', String(progress));
       }
 
       if (navLockedRef.current) return;
@@ -280,10 +279,7 @@ export function PortfolioPage() {
           <aside className="rail" aria-label="Section navigation">
             <div className="rail-nav-wrap">
               <div className="rail-progress-track" aria-hidden="true">
-                <div
-                  className="rail-progress-fill"
-                  style={{ '--scroll-progress': scrollProgress } as CSSProperties}
-                />
+                <div ref={progressRef} className="rail-progress-fill" />
               </div>
 
               <nav

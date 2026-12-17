@@ -60,7 +60,7 @@
   background: var(--text-gradient);
   transform-origin: top center;
   transform: scaleY(var(--scroll-progress, 0.14));
-  transition: transform 110ms linear;
+
 }
 
 .rail-nav {

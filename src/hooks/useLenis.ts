@@ -14,6 +14,7 @@ function isCoarsePointer(): boolean {
 export function useLenis() {
   const reducedMotion = useReducedMotion();
   const lenisRef = useRef<Lenis | null>(null);
+  const wake = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
     if (
@@ -40,42 +41,31 @@ export function useLenis() {
 
     lenisRef.current = lenis;
 
+    // Advance only during smooth scrolling. Exclude idle time from the next frame.
+    let clock = 1;
+    let previous = 0;
+    lenis.raf(clock);
     const tick = (time: number) => {
-      if (document.visibilityState === 'hidden' || !lenis) {
-        rafId = null;
-        return;
-      }
-      lenis.raf(time);
+      rafId = null;
+      if (!lenis || lenis.isScrolling !== 'smooth') return;
+      clock += Math.min(50, Math.max(0, time - previous));
+      previous = time;
+      lenis.raf(clock);
+      if (lenis.isScrolling === 'smooth') rafId = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (rafId !== null) return;
+      previous = performance.now();
       rafId = requestAnimationFrame(tick);
     };
-
-    const startRaf = () => {
-      if (rafId === null && document.visibilityState !== 'hidden') {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const stopRaf = () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    };
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        stopRaf();
-      } else {
-        startRaf();
-      }
-    };
-
-    startRaf();
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    wake.current = start;
+    const unsubscribe = lenis.on('virtual-scroll', start);
 
     return () => {
-      stopRaf();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      unsubscribe();
+      wake.current = undefined;
+      if (rafId !== null) cancelAnimationFrame(rafId);
       lenis?.destroy();
       if (lenisRef.current === lenis) {
         lenisRef.current = null;
@@ -87,7 +77,7 @@ export function useLenis() {
     (target: string | number) => {
       if (typeof window === 'undefined') return;
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(target, { immediate: reducedMotion, offset: -24 });
+        lenisRef.current.scrollTo(target, { immediate: reducedMotion, offset: -24, onStart: wake.current });
         return;
       }
       if (typeof target === 'number') {
