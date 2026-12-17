@@ -87,6 +87,11 @@ html.theme-ready .channel-row {
   color: var(--ink);
 }
 
+/* Capture the new palette at full contrast before revealing individual pixels. */
+html:active-view-transition * {
+  transition-duration: 0s !important;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

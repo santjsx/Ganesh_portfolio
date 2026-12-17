@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
+import { pixelReveal } from '@/features/appearance/pixelReveal';
 import {
   type AppearanceMode,
   getSystemTheme,
@@ -59,49 +60,40 @@ function transitionTheme(
   currentResolved: 'light' | 'dark',
   reducedMotion: boolean,
   setMode: (mode: AppearanceMode) => void,
-  triggerEl: HTMLElement | null,
+  triggerEl: HTMLElement,
 ) {
   const nextResolved = resolveAppearance(next, getSystemTheme());
-  const doc = document as Document & {
-    startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-  };
-
-  if (!doc.startViewTransition || reducedMotion || nextResolved === currentResolved) {
+  if (
+    reducedMotion ||
+    nextResolved === currentResolved ||
+    !document.startViewTransition ||
+    !CSS.supports('clip-path', 'path("M0 0H1V1Z")')
+  ) {
     setMode(next);
     return;
   }
 
-  const rect = triggerEl?.getBoundingClientRect();
-  const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
-  const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
-  const maxRadius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y),
-  );
-
-  const transition = doc.startViewTransition(() => {
+  const rect = triggerEl.getBoundingClientRect();
+  const transition = document.startViewTransition(() => {
     flushSync(() => setMode(next));
   });
 
-  transition.ready
-    .then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
-            `circle(${maxRadius.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
-          ],
-        },
-        {
-          duration: 440,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      );
-    })
-    .catch(() => {
-      // No-op if view transition is skipped
-    });
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      pixelReveal(
+        window.innerWidth,
+        window.innerHeight,
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      ),
+      {
+        duration: 820,
+        pseudoElement: '::view-transition-new(root)',
+      },
+    );
+  }).catch(() => {
+    // A second theme choice can interrupt the current transition.
+  });
 }
 
 export function ThemeSwitcher() {
