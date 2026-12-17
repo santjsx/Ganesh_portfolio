@@ -21,9 +21,9 @@ export const PROJECTS: readonly ProjectItem[] = [
     title: 'Fullstack Ledger',
     shortTitle: 'Fullstack Ledger',
     shortDescription:
-      'Banking and transaction ledger app with atomic money transfers, live debit/credit balance calculation, idempotent transactions, and JWT auth.',
+      'A banking app that calculates balances from ledger entries and prevents duplicate transfers when a request is retried.',
     description:
-      'Banking and transaction ledger app with atomic money transfers, live debit/credit balance calculation, idempotent transactions, and JWT auth.',
+      'A banking app that calculates balances from ledger entries and prevents duplicate transfers when a request is retried.',
     features: [
       'Atomic money transfers',
       'Live debit/credit balance calculation',

@@ -4,8 +4,9 @@ export type ClipboardStatus = 'idle' | 'copied' | 'error';
 
 function fallbackCopy(text: string): boolean {
   if (typeof document === 'undefined') return false;
+  const textarea = document.createElement('textarea');
+  const previous = document.activeElement;
   try {
-    const textarea = document.createElement('textarea');
     textarea.value = text;
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
@@ -18,10 +19,12 @@ function fallbackCopy(text: string): boolean {
     textarea.select();
     textarea.setSelectionRange(0, text.length);
     const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
     return Boolean(ok);
   } catch {
     return false;
+  } finally {
+    textarea.remove();
+    if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
   }
 }
 

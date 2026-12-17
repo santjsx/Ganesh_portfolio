@@ -11,7 +11,7 @@ function isCoarsePointer(): boolean {
  * Manages a single Lenis smooth-scroll instance on fine-pointer desktop viewports
  * when reduced motion is not requested, and exposes a shared scrollToTop helper.
  */
-export function useLenis(routeKey: string): { scrollToTop: () => void } {
+export function useLenis() {
   const reducedMotion = useReducedMotion();
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -30,8 +30,8 @@ export function useLenis(routeKey: string): { scrollToTop: () => void } {
 
     try {
       lenis = new Lenis({
-        lerp: 0.068,
-        wheelMultiplier: 0.88,
+        lerp: 0.115,
+        wheelMultiplier: 1,
         smoothWheel: true,
       });
     } catch {
@@ -83,19 +83,15 @@ export function useLenis(routeKey: string): { scrollToTop: () => void } {
     };
   }, [reducedMotion]);
 
-  // Reset scroll cleanly when switching primary views
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    } else if (typeof window.scrollTo === 'function') {
-      try {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      } catch {
-        // Ignore in environments where scrollTo is unimplemented
-      }
+  const restoreScroll = useCallback((top: number) => {
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.resize();
+      lenis.scrollTo(top, { immediate: true, force: true });
+    } else {
+      window.scrollTo({ top, behavior: 'instant' });
     }
-  }, [routeKey]);
+  }, []);
 
   const scrollToTop = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -112,5 +108,5 @@ export function useLenis(routeKey: string): { scrollToTop: () => void } {
     }
   }, [reducedMotion]);
 
-  return { scrollToTop };
+  return { scrollToTop, restoreScroll };
 }

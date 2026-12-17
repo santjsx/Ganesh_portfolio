@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
+import { Maximize2 } from 'lucide-react';
 import { PROFILE } from '@/data/profile';
 import { ProfileAvatar } from './ProfileAvatar';
 import { ProfilePortraitViewer, type ViewerRect } from './ProfilePortraitViewer';
 
-export function PortraitButton() {
+export function PortraitButton({ featured = false }: { featured?: boolean } ) {
   const [viewerOpen, setViewerOpen] = useState(false);
   const [originRect, setOriginRect] = useState<ViewerRect | null>(null);
   const portraitTriggerRef = useRef<HTMLButtonElement>(null);
@@ -25,13 +26,14 @@ export function PortraitButton() {
         type="button"
         onClick={openViewer}
         aria-label={`View portrait of ${PROFILE.name}`}
-        className="inline-flex shrink-0 p-0 border-0 bg-transparent rounded-[18px] min-[440px]:rounded-[22px] cursor-pointer transition-transform duration-150 ease-out hover:brightness-[1.03] active:scale-[0.95] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
+        className={featured ? "portrait featured-portrait" : "portrait"}
       >
         <ProfileAvatar
-          size="md"
+          size={featured ? 'hero' : 'md'}
           eager
           alt={`Monochrome studio portrait of ${PROFILE.name}`}
         />
+        {featured && <Maximize2 aria-hidden="true" size={15} />}
       </button>
       {viewerOpen ? (
         <ProfilePortraitViewer

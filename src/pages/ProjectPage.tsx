@@ -1,3 +1,4 @@
+import { Sheet } from '@/components/Sheet';
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProjectBySlug } from '@/data/projects';
@@ -15,21 +16,13 @@ export function ProjectPage() {
 
   if (!project) {
     return (
-      <section className="ed-card-silver subpage-hero-pad">
-        <h1 className="ed-section-title !mt-0">Project not found</h1>
-        <p className="ed-section-copy">
-          No project matched the path{' '}
-          <code className="font-mono text-[var(--silver-ink)]">/projects/{slug}</code>.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-2.5">
-          <Link to="/projects" className="ed-pill-btn ed-pill-dark ed-pill-compact">
-            Back to Projects
-          </Link>
-          <Link to="/" className="ed-pill-btn ed-pill-ghost-silver ed-pill-compact">
-            Home
-          </Link>
+      <Sheet title="Project not found" subtitle="HTTP 404" label="Project not found">
+        <p className="block-row">No project exists at /projects/{slug}.</p>
+        <div className="actions">
+          <Link to="/projects">Back to Projects</Link>
+          <Link to="/">Home</Link>
         </div>
-      </section>
+      </Sheet>
     );
   }
 

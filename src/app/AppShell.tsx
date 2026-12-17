@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { Component, ViewTransition, type ErrorInfo, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { useFeedback } from '@/features/feedback/FeedbackContext';
@@ -69,7 +69,7 @@ export function AppShell() {
   const navigationType = useNavigationType();
   const positions = useRef(new Map<string, number>());
   const { feedback } = useFeedback();
-  const { scrollToTop } = useLenis(location.pathname);
+  const { scrollToTop, restoreScroll } = useLenis();
 
   useEffect(() => {
     const mapped = LEGACY_HASH_MAP[location.hash];
@@ -77,29 +77,37 @@ export function AppShell() {
   }, [location.hash, location.pathname, navigate]);
 
   useLayoutEffect(() => {
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    return () => { history.scrollRestoration = previous; };
+  }, []);
+
+  // Restore once before paint. A second reset after paint would undo Back/Forward.
+  useLayoutEffect(() => {
     const key = location.key;
-    const previous = positions.current.get(key);
-    if (navigationType === 'POP' && previous !== undefined) {
-      window.scrollTo(0, previous);
-      document.getElementById('main-content')?.focus({ preventScroll: true });
-    } else if (navigationType !== 'POP') {
+    const saved = positions.current.get(key);
+    if (navigationType !== 'POP' || saved !== undefined) {
+      restoreScroll(navigationType === 'POP' ? saved ?? 0 : 0);
       document.getElementById('main-content')?.focus({ preventScroll: true });
     }
     const save = () => { positions.current.set(key, window.scrollY); };
+    save();
     window.addEventListener('scroll', save, { passive: true });
     return () => window.removeEventListener('scroll', save);
-  }, [location.key, navigationType]);
+  }, [location.key, navigationType, restoreScroll]);
 
   return (
     <div className="site-shell">
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="notch-offset-main">
-        <div key={location.pathname} className="editorial-stack view-transition-enter">
-          <RouteErrorBoundary><Outlet /></RouteErrorBoundary>
+      <ViewTransition key={location.pathname} enter="route-in" exit="route-out">
+        <div className="view-transition-enter">
+          <main id="main-content" tabIndex={-1} className="editorial-stack">
+            <RouteErrorBoundary><Outlet /></RouteErrorBoundary>
+          </main>
+          <SiteFooter onScrollToTop={scrollToTop} />
         </div>
-      </main>
-      <SiteFooter onScrollToTop={scrollToTop} />
+      </ViewTransition>
       <div role="status" className="feedback-note">{feedback?.message}</div>
     </div>
   );

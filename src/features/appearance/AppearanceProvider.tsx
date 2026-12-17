@@ -50,7 +50,7 @@ function applyDocumentTheme(mode: AppearanceMode, resolved: ResolvedTheme): void
     meta.setAttribute('name', 'theme-color');
     document.head.appendChild(meta);
   }
-  meta.setAttribute('content', resolved === 'dark' ? '#05070a' : '#eaedf2');
+  meta.setAttribute('content', '#0A0A0A');
 }
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {

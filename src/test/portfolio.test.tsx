@@ -26,7 +26,7 @@ function renderAt(initialEntries: string[], strict = false) {
 }
 
 describe('Home composition', () => {
-  it('renders the SG SVG logo notch at rest and reveals navigation only on hovering the logo', () => {
+  it('shows the wordmark and navigation without hovering', () => {
     renderAt(['/'], true);
     expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
     expect(
@@ -36,17 +36,8 @@ describe('Home composition', () => {
     ).toBeInTheDocument();
 
     const navigation = screen.getByRole('navigation', { name: 'Primary' });
-    const homeMonogram = within(navigation).getByRole('link', { name: 'Ganesh Seshagiri, Home' });
-    expect(homeMonogram.querySelector('svg.notch-svg-logo')).toBeInTheDocument();
-    expect(navigation).toHaveAttribute('data-revealed', 'false');
-    expect(within(navigation).queryByRole('link', { name: 'Work' })).not.toBeInTheDocument();
-
-    fireEvent.mouseEnter(homeMonogram);
-    expect(navigation).toHaveAttribute('data-revealed', 'true');
-    expect(within(navigation).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/projects');
-
-    fireEvent.mouseLeave(navigation);
-    expect(navigation).toHaveAttribute('data-revealed', 'false');
+    expect(within(navigation).getAllByRole('link')).toHaveLength(4);
+    expect(within(navigation).getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
   });
 });
 
@@ -67,24 +58,16 @@ describe('Appearance engine', () => {
 });
 
 describe('Portfolio routing & views', () => {
-  it('links the Home page notch navigation and bands to all routes and contacts', () => {
+  it('links the Home page index to all routes and contacts', () => {
     renderAt(['/']);
     expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
     const navEl = screen.getByRole('navigation', { name: 'Primary' });
-    const homeMonogram = within(navEl).getByRole('link', { name: 'Ganesh Seshagiri, Home' });
-    expect(homeMonogram).toHaveAttribute('href', '/');
-
-    fireEvent.mouseEnter(homeMonogram);
     const navigation = within(navEl);
-    expect(navigation.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-    expect(navigation.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/projects');
+    expect(navigation.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
     expect(navigation.getByRole('link', { name: 'Skills' })).toHaveAttribute('href', '/skills');
     expect(navigation.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
     expect(navigation.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
-    expect(screen.getAllByRole('link', { name: 'About Ganesh Seshagiri' })[0]).toHaveAttribute('href', '/about');
-    expect(screen.getByRole('link', { name: /Fullstack Ledger case study/ })).toHaveAttribute('href', '/projects/fullstack-ledger');
-    expect(screen.getByRole('link', { name: 'Live Demo' })).toHaveAttribute('href', 'https://backend-ledger-web.onrender.com/login');
-    expect(screen.getByText('Looking for my first role.')).toBeInTheDocument();
+    expect(screen.getByText('Open to work')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'GitHub' })[0]).toHaveAttribute('href', 'https://github.com/Ganesh-Seshagiri');
     expect(screen.getAllByRole('link', { name: 'LinkedIn' })[0]).toHaveAttribute('href', 'https://www.linkedin.com/in/sganesh15');
     expect(screen.getByRole('link', { name: 'Email Ganesh' })).toHaveAttribute('href', 'mailto:heygannu15@gmail.com');
@@ -95,6 +78,9 @@ describe('Portfolio routing & views', () => {
 
   it('renders Projects view at /projects and Project details at /projects/fullstack-ledger', () => {
     renderAt(['/projects']);
+    expect(screen.getByRole('link', { name: /Fullstack Ledger case study/ })).toHaveAttribute('href', '/projects/fullstack-ledger');
+    expect(screen.getByRole('link', { name: 'Live Demo' })).toHaveAttribute('href', 'https://backend-ledger-web.onrender.com/login');
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('heading', { level: 1, name: 'Projects' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Fullstack Ledger' })).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /architecture schematic/i })).not.toBeInTheDocument();
@@ -106,6 +92,9 @@ describe('Portfolio routing & views', () => {
     expect(screen.getByRole('img', { name: /architecture schematic/i })).toBeInTheDocument();
     expect(screen.getByText('Atomic money transfers')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to Projects' })).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    expect(within(nav).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+    expect(nav.querySelector('.page-nav-track')).toHaveAttribute('data-has-active', 'true');
   });
 
   it('renders Skills, About, and Contact views with exact profile details', () => {
@@ -126,7 +115,9 @@ describe('Portfolio routing & views', () => {
     about.unmount();
 
     renderAt(['/contact']);
-    expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Contact' })).toBeInTheDocument();
+    expect(screen.getByText('Ganesh Seshagiri')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Monochrome studio portrait/ })).toHaveAttribute('width', '480');
     expect(screen.getByText('heygannu15@gmail.com')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /View portrait of Ganesh Seshagiri/i })).toBeInTheDocument();
     const contactScope = within(screen.getByRole('region', { name: 'Contact Actions' }));
@@ -142,6 +133,10 @@ describe('Portfolio routing & views', () => {
 
     renderAt(['/not-a-real-route']);
     expect(screen.getByRole('heading', { name: 'Page not found.' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Primary' }).querySelector('.page-nav-track')).toHaveAttribute(
+      'data-has-active',
+      'false',
+    );
   });
 });
 
@@ -244,14 +239,14 @@ describe('Feedback coordination & clipboard fallback', () => {
   });
 });
 
-describe('ProfileAvatar loading & SG fallback', () => {
-  it('falls back gracefully to SG monogram when image loading fails', () => {
+describe('ProfileAvatar loading & GS fallback', () => {
+  it('falls back gracefully to GS monogram when image loading fails', () => {
     render(<ProfileAvatar size="hero" alt="Portrait of Ganesh Seshagiri" />);
     const img = screen.getByRole('img', { name: 'Portrait of Ganesh Seshagiri' });
     expect(img).toBeInTheDocument();
     fireEvent.error(img);
     expect(screen.queryByRole('img', { name: 'Portrait of Ganesh Seshagiri' })).not.toBeInTheDocument();
-    expect(screen.getByText('SG')).toBeInTheDocument();
+    expect(screen.getByText('GS')).toBeInTheDocument();
   });
 
   it('opens and closes the Apple-style portrait viewer from About', () => {

@@ -7,7 +7,7 @@ export interface SkillGroup {
 
 export const PROFILE = {
   name: 'Ganesh Seshagiri',
-  initials: 'SG',
+  initials: 'GS',
   role: 'Backend Developer',
   headline: 'Building REST APIs, auth flows, and database-backed services.',
   summary:
