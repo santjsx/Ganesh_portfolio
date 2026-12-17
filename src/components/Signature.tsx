@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useReveal } from '@/hooks/useReveal';
 
-export function Signature() {
+export function Signature({ onReplay }: { onReplay: () => void }) {
   const { ref, revealProps } = useReveal<HTMLButtonElement>();
   const [replay, setReplay] = useState(0);
 
@@ -12,7 +12,7 @@ export function Signature() {
       type="button"
       className="footer-signature"
       aria-label="Replay Gannu signature"
-      onClick={() => setReplay((count) => count + 1)}
+      onClick={() => { onReplay(); setReplay((count) => count + 1); }}
     >
       <svg
         aria-hidden="true"

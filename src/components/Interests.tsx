@@ -121,8 +121,8 @@ function Chai() {
   );
 }
 
-export function Interests() {
-  const { ref, revealProps } = useReveal<HTMLUListElement>();
+export function Interests({ onClap }: { onClap: () => void }) {
+  const { ref, revealProps } = useReveal<HTMLUListElement>(false);
   const [replay, setReplay] = useState(0);
   return (
     <ul ref={ref} {...revealProps} className="interests">
@@ -131,7 +131,7 @@ export function Interests() {
           type="button"
           className="movie-replay"
           aria-label="Movies & web series, replay clapperboard"
-          onClick={() => setReplay((count) => count + 1)}
+          onClick={() => { onClap(); setReplay((count) => count + 1); }}
         >
           <Movies replay={replay} />
           Movies &amp; web series

@@ -17,7 +17,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { TechLogoImg } from '@/components/icons/BrandIcons';
-import { ProfileAvatar } from '@/components/profile/ProfileAvatar';
+import { PortraitGreeting, type PortraitTopic } from '@/components/profile/PortraitGreeting';
 import { Signature } from '@/components/Signature';
 import { Interests } from '@/components/Interests';
 import { ThemeSwitcher } from '@/components/ThemeControl';
@@ -79,12 +79,10 @@ export function PortfolioPage() {
   const [openProjectSlug, setOpenProjectSlug] = useState<string | null>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const [markerY, setMarkerY] = useState(0);
-  const [reply, setReply] = useState<string | null>(null);
-  const taps = useRef({ time: 0, count: 0 });
+  const topic = useRef<PortraitTopic | null>(null);
 
   const railNavRef = useRef<HTMLElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
-  const pfpTimerRef = useRef<number | null>(null);
   const navLockedRef = useRef(false);
   const navLockTimerRef = useRef<number | null>(null);
   const emailCopy = useClipboard();
@@ -96,9 +94,6 @@ export function PortfolioPage() {
 
   useEffect(() => {
     return () => {
-      if (pfpTimerRef.current !== null) {
-        window.clearTimeout(pfpTimerRef.current);
-      }
       if (navLockTimerRef.current !== null) {
         window.clearTimeout(navLockTimerRef.current);
       }
@@ -221,34 +216,15 @@ export function PortfolioPage() {
     scrollToTarget(`#${id}`);
   };
 
-  const handlePfpClick = () => {
-    if (pfpTimerRef.current !== null) window.clearTimeout(pfpTimerRef.current);
-    const now = Date.now();
-    const previous = taps.current;
-    const count = now - previous.time < 6000 ? previous.count + 1 : 1;
-    taps.current = { time: now, count };
-
-    const greeting = previous.count ? 'Hey, welcome back!' : 'Hey, I’m Ganesh!';
-    const followUps = [
-      'Yep, still here.',
-      'Testing my API?',
-      '200 OK. You got me.',
-      'Your turn. Say hi?',
-    ];
-    const message = count === 1 ? greeting : followUps[(count - 2) % followUps.length];
-
-    setReply('');
-    pfpTimerRef.current = window.setTimeout(() => {
-      setReply(message);
-      pfpTimerRef.current = window.setTimeout(() => {
-        setReply(null);
-        pfpTimerRef.current = null;
-      }, 3000);
-    }, count === 1 ? 480 : 300);
+  const takeTopic = () => {
+    const latest = topic.current;
+    topic.current = null;
+    return latest;
   };
 
   const handleCopyEmail = async () => {
     const ok = await emailCopy.copy(LINKS.email);
+    if (ok) topic.current = 'email';
     notify(
       ok ? 'Email copied' : 'Select the email address to copy it manually',
       ok ? 'success' : 'error',
@@ -257,10 +233,12 @@ export function PortfolioPage() {
   };
 
   const toggleTech = (tech: string) => {
+    topic.current = isTechMatch(selectedTech, tech) ? null : { tech: normalizeTechKey(tech) };
     setSelectedTech((prev) => (isTechMatch(prev, tech) ? null : tech));
   };
 
   const toggleProject = (slug: string) => {
+    if (slug === 'fullstack-ledger' && openProjectSlug !== slug) topic.current = 'ledger';
     setOpenProjectSlug((prev) => (prev === slug ? null : slug));
   };
 
@@ -314,35 +292,11 @@ export function PortfolioPage() {
             aria-labelledby="profile-name"
             className="profile-section sheet-section"
           >
-            <div className="profile-avatar-wrap">
-              <span className="profile-avatar-aura" aria-hidden="true" />
-              <button
-                type="button"
-                onClick={handlePfpClick}
-                data-acknowledged={reply !== null}
-                aria-description="Tap to say hello"
-                aria-label={PROFILE.name}
-                className="profile-avatar-btn"
-              >
-                <ProfileAvatar />
-              </button>
-              <span role="status" aria-atomic="true" className="portrait-response">
-                {reply !== null && (
-                  <span className="portrait-bubble">
-                    {reply || (
-                      <span className="portrait-typing" aria-hidden="true">
-                        <i /><i /><i />
-                      </span>
-                    )}
-                  </span>
-                )}
-              </span>
-            </div>
+            <PortraitGreeting takeTopic={takeTopic} />
 
             <div className="profile-identity">
               <h1
                 id="profile-name"
-                data-highlighted={reply !== null}
                 className="profile-name"
               >
                 {PROFILE.name}
@@ -515,7 +469,7 @@ export function PortfolioPage() {
                 Things I like
                 <Heart size={14} fill="currentColor" aria-hidden="true" />
               </h2>
-              <Interests />
+              <Interests onClap={() => { topic.current = 'movies'; }} />
             </div>
           </section>
 
@@ -588,7 +542,7 @@ export function PortfolioPage() {
           </section>
 
           <footer className="sheet-footer">
-            <Signature />
+            <Signature onReplay={() => { topic.current = 'signature'; }} />
             <button
               type="button"
               onClick={() => {

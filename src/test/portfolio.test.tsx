@@ -24,6 +24,38 @@ function renderAt(initialEntries: string[], strict = false) {
 }
 
 describe('Single-page portfolio', () => {
+  it('varies greetings with local time and keeps rapid taps from queuing replies', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 5, 5, 9));
+    try {
+      const { container } = renderAt(['/']);
+      const button = screen.getByRole('button', { name: 'Ganesh Seshagiri' });
+      const response = container.querySelector('.portrait-response')!;
+      fireEvent.click(button);
+      act(() => void vi.advanceTimersByTime(650));
+      expect(response).toHaveTextContent(/morning/i);
+
+      const seen = new Set([response.textContent]);
+      for (let i = 0; i < 6; i++) {
+        fireEvent.click(button);
+        fireEvent.click(button);
+        act(() => void vi.advanceTimersByTime(250));
+        expect(response.textContent).toBeTruthy();
+        expect(seen.has(response.textContent)).toBe(false);
+        seen.add(response.textContent);
+      }
+
+      fireEvent.click(screen.getByRole('button', { name: 'TypeScript' }));
+      fireEvent.click(button);
+      act(() => void vi.advanceTimersByTime(700));
+      expect(response).toHaveTextContent('TypeScript');
+      act(() => void vi.advanceTimersByTime(6000));
+      expect(response).toBeEmptyDOMElement();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('renders the stack and contact icons', () => {
     vi.useFakeTimers();
     const { container } = renderAt(['/'], true);
@@ -47,16 +79,10 @@ describe('Single-page portfolio', () => {
     expect(within(pfpButton).getByRole('img', { name: 'Portrait of Ganesh Seshagiri' })).toBeInTheDocument();
     fireEvent.click(pfpButton);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    act(() => void vi.advanceTimersByTime(480));
-    expect(screen.getByText('Hey, I’m Ganesh!')).toBeInTheDocument();
-    fireEvent.click(pfpButton);
-    act(() => void vi.advanceTimersByTime(300));
-    expect(screen.getByText('Yep, still here.')).toBeInTheDocument();
-    act(() => void vi.advanceTimersByTime(6100));
-    expect(screen.queryByText('Yep, still here.')).not.toBeInTheDocument();
-    fireEvent.click(pfpButton);
-    act(() => void vi.advanceTimersByTime(480));
-    expect(screen.getByText('Hey, welcome back!')).toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(700));
+    expect(screen.getByText(/Gannu’s my nickname|found my signature/)).toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(6000));
+    expect(container.querySelector('.portrait-response')).toBeEmptyDOMElement();
     vi.useRealTimers();
 
     const primaryNav = screen.getByRole('navigation', { name: 'Primary' });
