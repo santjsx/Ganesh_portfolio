@@ -96,8 +96,8 @@ async function handle({ request, env }: Context) {
     }
     return json(content ? published(content) : null);
   }
-  if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 20)
-    return error('Set a strong ADMIN_PASSWORD of at least 20 characters.', 503);
+  if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 9)
+    return error('Set ADMIN_PASSWORD to at least 9 characters and redeploy.', 503);
   const now = Math.floor(Date.now() / 1000);
   const key = await keyFor(ADMIN_PASSWORD);
   const secure = url.protocol === 'https:';

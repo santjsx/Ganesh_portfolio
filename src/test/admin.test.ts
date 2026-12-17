@@ -6,9 +6,8 @@ import { initialContent } from '@/data/content';
 import { schema } from '@/data/schema';
 
 const origin = 'https://portfolio.test';
-function setup() {
+function setup(password: string = crypto.randomUUID()) {
   const db = new DatabaseSync(':memory:');
-  const password: string = crypto.randomUUID();
   const env = {
     ADMIN_PASSWORD: password,
     DB: {
@@ -66,6 +65,16 @@ it('requires the configured secret and revokes sessions on logout or password ro
   expect((await request('editor')).status).toBe(401);
   env.ADMIN_PASSWORD = '';
   expect((await request('editor')).status).toBe(503);
+});
+
+it('accepts a nine-character secret and refuses shorter configurations', async ({ onTestFinished }) => {
+  const password = crypto.randomUUID().slice(0, 9);
+  const { env, request, login, close } = setup(password);
+  onTestFinished(close);
+  await login();
+  expect((await request('editor')).status).toBe(200);
+  env.ADMIN_PASSWORD = password.slice(1);
+  expect((await request('session', 'POST', { password: env.ADMIN_PASSWORD })).status).toBe(503);
 });
 
 it('limits failed sign-ins', async ({ onTestFinished }) => {

@@ -43,6 +43,6 @@ Cloudflare Pages builds the `sganesh` project from `main`. [Wrangler](wrangler.t
 
 In the Pages project's production settings, add `ADMIN_PASSWORD` as an encrypted secret. Generate a unique random password of 32 characters or more in a password manager. Never use a Vite variable or commit the password. Redeploy after saving and sign in at [the studio](https://sganesh.pages.dev/admin). Publish once to replace the bundled defaults.
 
-Missing configuration disables editing. The server requires at least 20 characters, limits sign-in attempts to six per IP per ten minutes and issues a one-hour HttpOnly session cookie. Rotate the secret and redeploy to revoke existing sessions.
+Missing configuration disables editing. The server requires at least 9 characters, limits sign-in attempts to six per IP per ten minutes and issues a one-hour HttpOnly session cookie. Rotate the secret and redeploy to revoke existing sessions.
 
 GitHub Actions runs [lint, tests and the build](.github/workflows/checks.yml). Cloudflare handles deployment directly.
