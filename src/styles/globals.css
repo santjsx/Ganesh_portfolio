@@ -2,8 +2,20 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @import "./tokens.css";
 @import "./themes.css";
-@import "./materials.css";
-@import "./motion.css";
+
+@font-face {
+  font-family: "Inter";
+  src: url("/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: optional;
+}
 
 *,
 *::before,
@@ -14,12 +26,15 @@
 html {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  background-color: var(--bezel-bg);
-  color: var(--text-primary);
+  background-color: var(--bg);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--accent);
 }
 
 body {
@@ -27,25 +42,21 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--text-primary);
-  background-color: var(--bezel-bg);
+  font-size: var(--text-base);
+  line-height: 1.58;
+  color: var(--ink);
+  background-color: var(--bg);
 }
 
 html.theme-ready body,
-html.theme-ready .notch-bar,
-html.theme-ready .notch-drawer,
-html.theme-ready .ed-card-silver,
-html.theme-ready .ed-card-dark,
-html.theme-ready .ed-footer,
-html.theme-ready .appearance-switcher,
-html.theme-ready .appearance-option {
+html.theme-ready .stack-item,
+html.theme-ready .theme-orbit,
+html.theme-ready .mobile-dock-bar,
+html.theme-ready .channel-row {
   transition:
-    background-color var(--duration-material) var(--ease-standard),
-    color var(--duration-material) var(--ease-standard),
-    border-color var(--duration-material) var(--ease-standard),
-    box-shadow var(--duration-material) var(--ease-standard);
+    background-color 220ms var(--ease-out),
+    color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out);
 }
 
 :focus-visible {
@@ -56,41 +67,68 @@ html.theme-ready .appearance-option {
 .skip-link {
   position: fixed;
   top: -100px;
-  left: var(--page-gutter);
+  left: var(--gutter);
   z-index: 120;
   padding: 10px 16px;
-  border-radius: 9999px;
-  background-color: #0e3854;
-  color: #ffffff;
-  font-size: 0.85rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--ink);
+  color: var(--bg);
+  font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
 }
 
 .skip-link:focus {
-  top: max(12px, env(safe-area-inset-top));
+  top: max(14px, env(safe-area-inset-top));
 }
 
-/* Minimal Scrollbar */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) transparent;
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--ink);
 }
 
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+
+::view-transition-new(root) {
+  z-index: 9999;
 }
-::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb);
-  border-radius: 9999px;
+
+@supports selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: var(--ink-muted);
+  }
 }
-::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scrollbar-hover);
-}
-::-webkit-scrollbar-corner {
-  background: transparent;
+
+/* Frame the face at (754, 512) in the 1448 × 1086 office portrait. */
+.portrait-crop {
+  position: absolute;
+  width: 220%;
+  height: 220%;
+  max-width: none;
+  left: -60%;
+  top: -54%;
+  object-fit: cover;
+  object-position: 58% center;
 }

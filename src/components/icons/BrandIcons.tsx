@@ -105,6 +105,8 @@ const TECH_MARK_FILE: Record<string, string> = {
   'Next.js': 'nextjs',
   Git: 'git',
   GitHub: 'github',
+  Gmail: 'gmail',
+  LinkedIn: 'linkedin',
   Prisma: 'prisma',
   Redis: 'redis',
   Postman: 'postman',
@@ -113,19 +115,25 @@ const TECH_MARK_FILE: Record<string, string> = {
 export function TechLogoImg({
   name,
   size = 15,
-  tone = 'dark',
+  tone = 'auto',
 }: {
   name: string;
   size?: number;
-  tone?: 'dark' | 'light';
+  tone?: 'dark' | 'light' | 'auto';
 }) {
   if (name === 'Backend Development') {
     return (
       <Server
         size={size}
-        strokeWidth={1.9}
+        strokeWidth={1.75}
         aria-hidden="true"
-        className={`shrink-0 ${tone === 'light' ? 'text-white/90' : 'text-[var(--silver-ink)]'}`}
+        className={`shrink-0 ${
+          tone === 'light'
+            ? 'text-white/90'
+            : tone === 'dark'
+              ? 'text-[var(--ink)]'
+              : 'text-[var(--ink)]'
+        }`}
       />
     );
   }
@@ -133,14 +141,10 @@ export function TechLogoImg({
   const file = TECH_MARK_FILE[name];
   if (!file) return null;
 
-  const toneClass =
-    file === 'nextjs'
-      ? tone === 'light'
-        ? 'invert'
-        : ''
-      : tone === 'light'
-        ? 'thesvg-mark-light'
-        : 'thesvg-mark-dark';
+  if (file === 'express' || file === 'github') {
+    const Logo = file === 'express' ? ExpressLogo : GitHubLogo;
+    return <Logo size={size} className="shrink-0" />;
+  }
 
   return (
     <img
@@ -149,7 +153,8 @@ export function TechLogoImg({
       height={size}
       alt=""
       aria-hidden="true"
-      className={`thesvg-mark shrink-0 ${toneClass}`}
+      className="thesvg-mark"
+      data-mark={file}
       draggable={false}
     />
   );

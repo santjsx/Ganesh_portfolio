@@ -1,146 +1,119 @@
-:root,
+:root {
+  color-scheme: light dark;
+
+  /* Light palette (clean gallery paper + daylight lilac/cobalt gradient) */
+  --bg-light: #fcfcfb;
+  --surface-light: #f3f3f0;
+  --surface-elevated-light: #ffffff;
+  --ink-light: #141413;
+  --ink-secondary-light: #575753;
+  --ink-muted-light: #6e6e68;
+  --border-light: rgba(20, 20, 19, 0.09);
+  --border-strong-light: rgba(20, 20, 19, 0.2);
+  --accent-light: #4a52e8;
+  --accent-soft-light: rgba(74, 82, 232, 0.09);
+  --gradient-light: linear-gradient(115deg, #2d3270 0%, #4a52e8 50%, #9055d6 100%);
+  --gradient-glow-light: linear-gradient(135deg, rgba(216, 180, 248, 0.5), rgba(74, 82, 232, 0.28));
+  --status-light: #15803d;
+
+  /* Dark palette (OLED black + luminous lilac/periwinkle gradient) */
+  --bg-dark: #000000;
+  --surface-dark: #0d0d0e;
+  --surface-elevated-dark: #161617;
+  --ink-dark: #f2f2ef;
+  --ink-secondary-dark: #a3a39d;
+  --ink-muted-dark: #8e8e88;
+  --border-dark: rgba(242, 242, 239, 0.1);
+  --border-strong-dark: rgba(242, 242, 239, 0.22);
+  --accent-dark: #9da4ff;
+  --accent-soft-dark: rgba(157, 164, 255, 0.14);
+  --gradient-dark: linear-gradient(115deg, #f0daff 0%, #a9aeff 48%, #636df2 100%);
+  --gradient-glow-dark: linear-gradient(135deg, rgba(240, 218, 255, 0.36), rgba(99, 109, 242, 0.3));
+  --status-dark: #34d399;
+
+  /* Active defaults (light) */
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --ink: var(--ink-light);
+  --ink-secondary: var(--ink-secondary-light);
+  --ink-muted: var(--ink-muted-light);
+  --border: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --accent: var(--accent-light);
+  --accent-soft: var(--accent-soft-light);
+  --text-gradient: var(--gradient-light);
+  --pfp-glow: var(--gradient-glow-light);
+  --status-dot: var(--status-light);
+
+  /* Aliases used by ProfileAvatar */
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-secondary);
+  --surface-secondary: var(--surface);
+  --separator: var(--border);
+  --separator-strong: var(--border-strong);
+
+  --scrollbar-thumb: rgba(20, 20, 19, 0.2);
+  --scrollbar-track: transparent;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--bg-dark);
+  --surface: var(--surface-dark);
+  --surface-elevated: var(--surface-elevated-dark);
+  --ink: var(--ink-dark);
+  --ink-secondary: var(--ink-secondary-dark);
+  --ink-muted: var(--ink-muted-dark);
+  --border: var(--border-dark);
+  --border-strong: var(--border-strong-dark);
+  --accent: var(--accent-dark);
+  --accent-soft: var(--accent-soft-dark);
+  --text-gradient: var(--gradient-dark);
+  --pfp-glow: var(--gradient-glow-dark);
+  --status-dot: var(--status-dark);
+  --scrollbar-thumb: rgba(242, 242, 239, 0.22);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
 [data-theme="light"] {
-  --bezel-bg: #eaedf2;
-  --notch-bg: #eaedf2;
-  --notch-ink: #0f1722;
-  --notch-quiet: #566171;
-  --notch-pill-bg: rgba(15, 23, 34, 0.08);
-  --notch-border: rgba(15, 23, 34, 0.08);
-
-  --background: #eaedf2;
-  --background-secondary: #dfe4ec;
-  --surface: #ffffff;
-  --surface-secondary: #f1f4f8;
-  --surface-hover: #f7f9fc;
-
-  --text-primary: #10151e;
-  --text-secondary: #586272;
-  --text-tertiary: #737e8e;
-
-  /* Editorial Silver Card Tokens */
-  --silver-bg:
-    radial-gradient(110% 80% at 88% 12%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 64%),
-    radial-gradient(90% 90% at 14% 92%, rgba(226, 232, 240, 0.72) 0%, rgba(226, 232, 240, 0) 68%),
-    linear-gradient(142deg, #ffffff 0%, #f4f6f9 52%, #fbfcfe 100%);
-  --silver-ink: #10151e;
-  --silver-quiet: #556070;
-  --silver-line: rgba(15, 23, 42, 0.11);
-  --silver-line-strong: rgba(15, 23, 42, 0.2);
-  --silver-pill-bg: rgba(15, 23, 42, 0.055);
-
-  /* Midnight Atmospheric Card Tokens */
-  --hero-bg:
-    radial-gradient(76% 62% at 78% 30%, rgba(24, 96, 138, 0.48) 0%, rgba(12, 52, 82, 0.2) 48%, rgba(5, 11, 18, 0) 78%),
-    radial-gradient(64% 58% at 18% 72%, rgba(16, 68, 102, 0.34) 0%, rgba(5, 11, 18, 0) 72%),
-    linear-gradient(160deg, #050d16 0%, #071928 45%, #040910 100%);
-  --dark-card-bg:
-    radial-gradient(90% 80% at 86% 18%, rgba(22, 82, 120, 0.28) 0%, rgba(8, 18, 28, 0) 68%),
-    linear-gradient(155deg, #0b141f 0%, #060a10 72%, #09131d 100%);
-
-  --accent: #38bdf8;
-  --accent-fill: #0f1722;
-  --accent-fill-hover: #1c2838;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-
-  --success: #22c55e;
-  --danger: #ef4444;
-
-  --separator: rgba(15, 23, 42, 0.1);
-  --separator-strong: rgba(15, 23, 42, 0.18);
-
-  --surface-gradient: var(--silver-bg);
-  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --surface-shadow: 0 2px 10px rgba(15, 23, 42, 0.04), 0 18px 44px rgba(15, 23, 42, 0.07);
-
-  --glass-bg: rgba(255, 255, 255, 0.78);
-  --glass-bg-solid: #ffffff;
-  --glass-border: rgba(15, 23, 42, 0.1);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-
-  --ambient-base: #eaedf2;
-  --ambient-layer: linear-gradient(180deg, #eef1f5 0%, #e7ebf1 100%);
-
-  --diagram-stage: #09131e;
-  --diagram-node: #0f1e2e;
-  --diagram-node-accent: #102b44;
-  --diagram-stroke: rgba(148, 197, 232, 0.22);
-
-  --scrollbar-thumb: rgba(15, 23, 42, 0.22);
-  --scrollbar-hover: rgba(15, 23, 42, 0.4);
-
   color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --bezel-bg: #05070a;
-  --notch-bg: #05070a;
-  --notch-ink: #f5f7fa;
-  --notch-quiet: rgba(235, 241, 248, 0.62);
-  --notch-pill-bg: rgba(255, 255, 255, 0.09);
-  --notch-border: rgba(255, 255, 255, 0.09);
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-mode="system"] {
+    color-scheme: dark;
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-elevated: var(--surface-elevated-dark);
+    --ink: var(--ink-dark);
+    --ink-secondary: var(--ink-secondary-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --border: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --accent: var(--accent-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --text-gradient: var(--gradient-dark);
+    --pfp-glow: var(--gradient-glow-dark);
+    --status-dot: var(--status-dark);
+    --scrollbar-thumb: rgba(242, 242, 239, 0.22);
+  }
+}
 
-  --background: #05070a;
-  --background-secondary: #0d1219;
-  --surface: #11161f;
-  --surface-secondary: #171e29;
-  --surface-hover: #1d2634;
-
-  --text-primary: #f4f6f9;
-  --text-secondary: #98a4b3;
-  --text-tertiary: #7b8796;
-
-  /* Editorial Silver Card Tokens (Signature high-contrast light cards inside dark frame) */
-  --silver-bg:
-    radial-gradient(95% 85% at 88% 12%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 64%),
-    radial-gradient(85% 95% at 14% 88%, rgba(214, 222, 232, 0.62) 0%, rgba(214, 222, 232, 0) 68%),
-    linear-gradient(142deg, #f3f5f8 0%, #e7ebf0 48%, #f4f6f9 100%);
-  --silver-ink: #10151e;
-  --silver-quiet: #505b6b;
-  --silver-line: rgba(15, 23, 42, 0.12);
-  --silver-line-strong: rgba(15, 23, 42, 0.22);
-  --silver-pill-bg: rgba(15, 23, 42, 0.065);
-
-  /* Midnight Atmospheric Card Tokens */
-  --hero-bg:
-    radial-gradient(76% 62% at 78% 32%, rgba(24, 98, 140, 0.52) 0%, rgba(12, 52, 82, 0.22) 48%, rgba(4, 9, 15, 0) 78%),
-    radial-gradient(64% 58% at 18% 72%, rgba(15, 66, 98, 0.36) 0%, rgba(4, 9, 15, 0) 72%),
-    linear-gradient(160deg, #040b13 0%, #071826 48%, #04080e 100%);
-  --dark-card-bg:
-    radial-gradient(90% 80% at 86% 18%, rgba(24, 88, 128, 0.26) 0%, rgba(7, 13, 22, 0) 68%),
-    linear-gradient(155deg, #0a121c 0%, #06090f 72%, #09121c 100%);
-
-  --accent: #5ec8f8;
-  --accent-fill: #f4f6f9;
-  --accent-fill-hover: #ffffff;
-  --accent-soft: rgba(94, 200, 248, 0.16);
-
-  --success: #30d158;
-  --danger: #ff6961;
-
-  --separator: rgba(255, 255, 255, 0.1);
-  --separator-strong: rgba(255, 255, 255, 0.18);
-
-  --surface-gradient: linear-gradient(180deg, rgba(16, 22, 31, 0.96) 0%, rgba(10, 14, 21, 0.98) 100%);
-  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --surface-shadow: 0 4px 16px rgba(0, 0, 0, 0.42), 0 22px 48px rgba(0, 0, 0, 0.38);
-
-  --glass-bg: rgba(11, 16, 24, 0.78);
-  --glass-bg-solid: #0b1018;
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
-
-  --ambient-base: #05070a;
-  --ambient-layer: linear-gradient(180deg, #05070a 0%, #040609 100%);
-
-  --diagram-stage: #08121d;
-  --diagram-node: #0e1c2b;
-  --diagram-node-accent: #102a42;
-  --diagram-stroke: rgba(130, 194, 238, 0.22);
-
-  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
-  --scrollbar-hover: rgba(255, 255, 255, 0.38);
-
-  color-scheme: dark;
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --ink-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --status-dot: light-dark(var(--status-light), var(--status-dark));
+    --scrollbar-thumb: light-dark(rgba(20, 20, 19, 0.2), rgba(242, 242, 239, 0.22));
+  }
 }

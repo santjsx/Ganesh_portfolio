@@ -1,5 +1,5 @@
 export interface ProjectItem {
-  readonly slug: 'fullstack-ledger';
+  readonly slug: string;
   readonly legacyId: string;
   readonly title: string;
   readonly shortTitle: string;

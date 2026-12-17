@@ -1,49 +1,46 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-theme-mode="dark">
+<html lang="en" data-theme="light" data-theme-mode="system">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Ganesh Seshagiri | Backend Developer</title>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('gs-portfolio-theme');
+          var mode = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = mode === 'system' ? (sysDark ? 'dark' : 'light') : mode;
+          var csMeta = document.querySelector('meta[name="color-scheme"]');
+          if (csMeta) csMeta.setAttribute('content', mode === 'system' ? 'light dark' : resolved);
+          document.documentElement.setAttribute('data-theme-mode', mode);
+          document.documentElement.setAttribute('data-theme', resolved);
+          document.documentElement.style.colorScheme = resolved;
+        } catch (e) {}
+      })();
+    </script>
+    <title>Ganesh Seshagiri — Backend Developer</title>
     <meta
       name="description"
       content="Backend developer building REST APIs, auth flows, and database backed services. Looking for my first role."
     />
-    <meta property="og:title" content="Ganesh Seshagiri | Backend Developer" />
+    <meta property="og:title" content="Ganesh Seshagiri — Backend Developer" />
     <meta
       property="og:description"
       content="Backend developer building REST APIs, auth flows, and database backed services. Looking for my first role."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://sganesh.is-a.dev/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Ganesh Seshagiri | Backend Developer" />
+    <meta name="twitter:title" content="Ganesh Seshagiri — Backend Developer" />
     <meta
       name="twitter:description"
       content="Backend developer building REST APIs, auth flows, and database backed services. Looking for my first role."
     />
-    <meta name="theme-color" content="#0A0A0A" />
-    <link rel="canonical" href="https://sganesh.is-a.dev/" />
+    <meta name="theme-color" content="#FCFCFB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Zero-flash System / Light / Dark appearance resolution before first paint -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('gs-portfolio-theme') || localStorage.getItem('gs-norden-theme');
-          var mode = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark';
-          var resolved =
-            mode === 'system'
-              ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
-              : mode;
-          document.documentElement.setAttribute('data-theme-mode', mode);
-          document.documentElement.setAttribute('data-theme', resolved);
-          document.documentElement.style.colorScheme = resolved;
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', '#0A0A0A');
-        } catch (e) {}
-      })();
-    </script>
+    <link rel="preload" href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>

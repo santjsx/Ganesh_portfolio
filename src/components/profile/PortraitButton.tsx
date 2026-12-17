@@ -4,7 +4,15 @@ import { PROFILE } from '@/data/profile';
 import { ProfileAvatar } from './ProfileAvatar';
 import { ProfilePortraitViewer, type ViewerRect } from './ProfilePortraitViewer';
 
-export function PortraitButton({ featured = false }: { featured?: boolean } ) {
+export function PortraitButton({
+  featured = false,
+  className,
+  avatarClassName,
+}: {
+  featured?: boolean;
+  className?: string;
+  avatarClassName?: string;
+}) {
   const [viewerOpen, setViewerOpen] = useState(false);
   const [originRect, setOriginRect] = useState<ViewerRect | null>(null);
   const portraitTriggerRef = useRef<HTMLButtonElement>(null);
@@ -26,12 +34,13 @@ export function PortraitButton({ featured = false }: { featured?: boolean } ) {
         type="button"
         onClick={openViewer}
         aria-label={`View portrait of ${PROFILE.name}`}
-        className={featured ? "portrait featured-portrait" : "portrait"}
+        className={className ?? (featured ? 'portrait featured-portrait' : 'portrait')}
       >
         <ProfileAvatar
           size={featured ? 'hero' : 'md'}
           eager
           alt={`Monochrome studio portrait of ${PROFILE.name}`}
+          className={avatarClassName}
         />
         {featured && <Maximize2 aria-hidden="true" size={15} />}
       </button>

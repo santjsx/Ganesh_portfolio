@@ -4,10 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AppProviders } from '@/app/AppProviders';
 import { AppRouter } from '@/app/router';
-import { IslandErrorBoundary } from '@/components/island/IslandErrorBoundary';
 import { ProfileAvatar } from '@/components/profile/ProfileAvatar';
 import {
-  AppearanceProvider,
   readStoredAppearance,
   resolveAppearance,
 } from '@/features/appearance/AppearanceProvider';
@@ -25,144 +23,195 @@ function renderAt(initialEntries: string[], strict = false) {
   return render(strict ? <StrictMode>{tree}</StrictMode> : tree);
 }
 
-describe('Home composition', () => {
-  it('shows the wordmark and navigation without hovering', () => {
-    renderAt(['/'], true);
-    expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('region', { name: 'Introduction' })).getByText(
-        'Backend Developer',
-      ),
-    ).toBeInTheDocument();
+describe('Single-page portfolio', () => {
+  it('renders the stack and contact icons', () => {
+    vi.useFakeTimers();
+    const { container } = renderAt(['/'], true);
 
-    const navigation = screen.getByRole('navigation', { name: 'Primary' });
-    expect(within(navigation).getAllByRole('link')).toHaveLength(4);
-    expect(within(navigation).getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
+    expect(screen.queryByText(/sganesh\.is-a\.dev/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
+    expect(screen.getAllByText('Backend Developer')).toHaveLength(1);
+    expect(screen.getByText('Open to work')).toBeInTheDocument();
+    const signature = screen.getByRole('button', { name: 'Replay Gannu signature' });
+    expect(signature.closest('footer')).toBeInTheDocument();
+    const firstStroke = signature.querySelector('path');
+    fireEvent.click(signature);
+    expect(signature.querySelector('path')).not.toBe(firstStroke);
+
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Languages & Runtime' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Backend & Databases' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Security & Validation' })).not.toBeInTheDocument();
+
+    const pfpButton = screen.getByRole('button', { name: 'Ganesh Seshagiri' });
+    expect(within(pfpButton).getByRole('img', { name: 'Portrait of Ganesh Seshagiri' })).toBeInTheDocument();
+    fireEvent.click(pfpButton);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(480));
+    expect(screen.getByText('Hey, I’m Ganesh!')).toBeInTheDocument();
+    fireEvent.click(pfpButton);
+    act(() => void vi.advanceTimersByTime(300));
+    expect(screen.getByText('Yep, still here.')).toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(6100));
+    expect(screen.queryByText('Yep, still here.')).not.toBeInTheDocument();
+    fireEvent.click(pfpButton);
+    act(() => void vi.advanceTimersByTime(480));
+    expect(screen.getByText('Hey, welcome back!')).toBeInTheDocument();
+    vi.useRealTimers();
+
+    const primaryNav = screen.getByRole('navigation', { name: 'Primary' });
+    expect(within(primaryNav).getAllByRole('link')).toHaveLength(6);
+    expect(within(primaryNav).getByRole('link', { name: 'Likes' })).toHaveAttribute('href', '#likes');
+    const likes = screen.getByRole('region', { name: 'Things I like' });
+    expect(within(likes).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Movies & web series', 'Biryani', 'Chai',
+    ]);
+
+    const stackRegion = screen.getByRole('region', { name: 'Stack' });
+    expect(within(stackRegion).getAllByRole('button', { name: 'Node.js' })).toHaveLength(1);
+    expect(within(stackRegion).getAllByRole('button', { name: 'Zod' })).toHaveLength(1);
+    expect(container.querySelectorAll('img.thesvg-mark').length).toBeGreaterThanOrEqual(8);
+
+    const projectsRegion = screen.getByRole('region', { name: 'Projects' });
+    expect(within(projectsRegion).getByRole('button', { name: 'Fullstack Ledger' })).toBeInTheDocument();
+
+    const contactRegion = screen.getByRole('region', { name: 'Contact' });
+    const emailLink = within(contactRegion).getByRole('link', { name: /heygannu15@gmail\.com/i });
+    expect(emailLink).toHaveAttribute('href', 'mailto:heygannu15@gmail.com');
+    for (const link of within(contactRegion).getAllByRole('link')) {
+      expect(link.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+      expect(link.firstElementChild?.matches('img, svg')).toBe(true);
+    }
+  });
+
+  it('syncs stack selection with project stack and expands project details on title click', () => {
+    renderAt(['/']);
+
+    const stackRegion = screen.getByRole('region', { name: 'Stack' });
+    const jwtItem = within(stackRegion).getByRole('button', {
+      name: 'Authentication & Authorization (JWT)',
+    });
+    fireEvent.click(jwtItem);
+    expect(jwtItem).toHaveAttribute('aria-pressed', 'true');
+
+    const projectStack = screen.getByRole('group', { name: 'Fullstack Ledger stack' });
+    expect(within(projectStack).getByRole('button', { name: 'JWT' })).toHaveAttribute(
+      'data-active',
+      'true',
+    );
+
+    const projectTitleBtn = screen.getByRole('button', { name: 'Fullstack Ledger' });
+    expect(projectTitleBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(projectTitleBtn);
+    expect(projectTitleBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Atomic money transfers')).toBeInTheDocument();
+  });
+
+  it('renders floating mobile navigation panel without clipping and only one theme switcher', () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(max-width: 859px)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      renderAt(['/']);
+      expect(screen.queryByRole('radiogroup')).toBeNull();
+
+      const mobileNavRegion = screen.getByRole('region', { name: 'Mobile navigation' });
+      const trigger = within(mobileNavRegion).getByRole('button', {
+        name: /Section menu, current section Profile/i,
+      });
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.click(trigger);
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+      const panel = within(mobileNavRegion).getByRole('navigation', { name: 'Primary' });
+      expect(within(panel).getByRole('link', { name: 'Likes' })).toHaveAttribute('href', '#likes');
+      expect(within(panel).getByRole('radiogroup', { name: 'Color theme' })).toBeInTheDocument();
+      expect(within(panel).getByRole('link', { name: /Contact/i })).toBeInTheDocument();
+
+      fireEvent.click(within(panel).getByRole('link', { name: /Projects/i }));
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(trigger).toHaveTextContent('Projects');
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('redirects legacy multi-page routes cleanly to the single-page portfolio', () => {
+    renderAt(['/projects']);
+    expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Projects' })).toBeInTheDocument();
   });
 });
 
-describe('Appearance engine', () => {
+describe('Appearance engine & light/dark mode toggle', () => {
   it('handles corrupted and unavailable localStorage gracefully', () => {
     window.localStorage.setItem('gs-portfolio-theme', 'corrupted-value');
-    expect(readStoredAppearance()).toBe('dark');
+    expect(readStoredAppearance()).toBe('system');
 
     const getter = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('SecurityError');
     });
-    expect(readStoredAppearance()).toBe('dark');
+    expect(readStoredAppearance()).toBe('system');
     getter.mockRestore();
 
     expect(resolveAppearance('system', 'dark')).toBe('dark');
     expect(resolveAppearance('light', 'dark')).toBe('light');
   });
-});
 
-describe('Portfolio routing & views', () => {
-  it('links the Home page index to all routes and contacts', () => {
+  it('switches between light, dark, and system themes via single UI control', () => {
+    window.localStorage.removeItem('gs-portfolio-theme');
     renderAt(['/']);
-    expect(screen.getByRole('heading', { level: 1, name: 'Ganesh Seshagiri' })).toBeInTheDocument();
-    const navEl = screen.getByRole('navigation', { name: 'Primary' });
-    const navigation = within(navEl);
-    expect(navigation.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
-    expect(navigation.getByRole('link', { name: 'Skills' })).toHaveAttribute('href', '/skills');
-    expect(navigation.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
-    expect(navigation.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
-    expect(screen.getByText('Open to work')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'GitHub' })[0]).toHaveAttribute('href', 'https://github.com/Ganesh-Seshagiri');
-    expect(screen.getAllByRole('link', { name: 'LinkedIn' })[0]).toHaveAttribute('href', 'https://www.linkedin.com/in/sganesh15');
-    expect(screen.getByRole('link', { name: 'Email Ganesh' })).toHaveAttribute('href', 'mailto:heygannu15@gmail.com');
-    expect(screen.queryByRole('button', { name: /Switch theme/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('radiogroup', { name: 'Appearance' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: /architecture schematic/i })).not.toBeInTheDocument();
+
+    const radiogroup = screen.getByRole('radiogroup', { name: 'Color theme' });
+    expect(screen.getAllByRole('radiogroup', { name: 'Color theme' })).toHaveLength(1);
+
+    fireEvent.click(within(radiogroup).getByRole('radio', { name: 'Dark theme' }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe('dark');
+
+    fireEvent.click(within(radiogroup).getByRole('radio', { name: 'Light theme' }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe('light');
   });
 
-  it('renders Projects view at /projects and Project details at /projects/fullstack-ledger', () => {
-    renderAt(['/projects']);
-    expect(screen.getByRole('link', { name: /Fullstack Ledger case study/ })).toHaveAttribute('href', '/projects/fullstack-ledger');
-    expect(screen.getByRole('link', { name: 'Live Demo' })).toHaveAttribute('href', 'https://backend-ledger-web.onrender.com/login');
-    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('heading', { level: 1, name: 'Projects' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Fullstack Ledger' })).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: /architecture schematic/i })).not.toBeInTheDocument();
-  });
+  it('highlights Contact when scrolled to the bottom of the page', () => {
+    vi.useFakeTimers();
+    renderAt(['/']);
 
-  it('renders individual project detail page with architecture diagram and features', () => {
-    renderAt(['/projects/fullstack-ledger']);
-    expect(screen.getByRole('heading', { level: 1, name: 'Fullstack Ledger' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /architecture schematic/i })).toBeInTheDocument();
-    expect(screen.getByText('Atomic money transfers')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to Projects' })).toBeInTheDocument();
-    const nav = screen.getByRole('navigation', { name: 'Primary' });
-    expect(within(nav).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
-    expect(nav.querySelector('.page-nav-track')).toHaveAttribute('data-has-active', 'true');
-  });
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      value: 2000,
+      configurable: true,
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      value: 800,
+      configurable: true,
+    });
+    Object.defineProperty(window, 'scrollY', {
+      value: 1200,
+      configurable: true,
+    });
 
-  it('renders Skills, About, and Contact views with exact profile details', () => {
-    const { container, unmount } = renderAt(['/skills']);
-    expect(screen.getByRole('heading', { level: 1, name: 'Skills' })).toBeInTheDocument();
-    expect(screen.getByText('Languages & Runtime')).toBeInTheDocument();
-    expect(screen.getByText('Backend & Databases')).toBeInTheDocument();
-    expect(screen.getByText('Security & Validation')).toBeInTheDocument();
-    expect(screen.getByText('Zod')).toBeInTheDocument();
-    expect(screen.getByText('MongoDB')).toBeInTheDocument();
-    expect(container.querySelectorAll('img.thesvg-mark').length).toBeGreaterThanOrEqual(8);
-    unmount();
+    fireEvent.scroll(window);
+    act(() => {
+      vi.advanceTimersByTime(32);
+    });
 
-    const about = renderAt(['/about']);
-    expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
-    expect(screen.getByText('Role')).toBeInTheDocument();
-    expect(screen.getByText('Focus')).toBeInTheDocument();
-    about.unmount();
-
-    renderAt(['/contact']);
-    expect(screen.getByRole('heading', { level: 1, name: 'Contact' })).toBeInTheDocument();
-    expect(screen.getByText('Ganesh Seshagiri')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Monochrome studio portrait/ })).toHaveAttribute('width', '480');
-    expect(screen.getByText('heygannu15@gmail.com')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /View portrait of Ganesh Seshagiri/i })).toBeInTheDocument();
-    const contactScope = within(screen.getByRole('region', { name: 'Contact Actions' }));
-    const githubContactLink = contactScope.getByRole('link', { name: /GitHub/i });
-    expect(githubContactLink).toHaveAttribute('href', 'https://github.com/Ganesh-Seshagiri');
-    expect(contactScope.getByText('github.com/Ganesh-Seshagiri')).toBeInTheDocument();
-  });
-
-  it('handles invalid project slug and unknown routes safely', () => {
-    const { unmount } = renderAt(['/projects/unknown-project']);
-    expect(screen.getByRole('heading', { name: 'Project not found' })).toBeInTheDocument();
-    unmount();
-
-    renderAt(['/not-a-real-route']);
-    expect(screen.getByRole('heading', { name: 'Page not found.' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Primary' }).querySelector('.page-nav-track')).toHaveAttribute(
-      'data-has-active',
-      'false',
+    const primaryNav = screen.getByRole('navigation', { name: 'Primary' });
+    expect(within(primaryNav).getByRole('link', { name: 'Contact' })).toHaveAttribute(
+      'aria-current',
+      'location',
     );
-  });
-});
-
-describe('Error boundary & fallback navigation', () => {
-  it('renders all five destinations when Island throws', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    function BrokenIsland(): null {
-      throw new Error('Simulated IslandCN failure');
-    }
-
-    render(
-      <MemoryRouter>
-        <AppearanceProvider>
-          <IslandErrorBoundary>
-            <BrokenIsland />
-          </IslandErrorBoundary>
-        </AppearanceProvider>
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Projects' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Skills' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'About' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Contact' })).toBeInTheDocument();
-    spy.mockRestore();
+    vi.useRealTimers();
   });
 });
 
@@ -239,7 +288,7 @@ describe('Feedback coordination & clipboard fallback', () => {
   });
 });
 
-describe('ProfileAvatar loading & GS fallback', () => {
+describe('ProfileAvatar fallback', () => {
   it('falls back gracefully to GS monogram when image loading fails', () => {
     render(<ProfileAvatar size="hero" alt="Portrait of Ganesh Seshagiri" />);
     const img = screen.getByRole('img', { name: 'Portrait of Ganesh Seshagiri' });
@@ -247,23 +296,5 @@ describe('ProfileAvatar loading & GS fallback', () => {
     fireEvent.error(img);
     expect(screen.queryByRole('img', { name: 'Portrait of Ganesh Seshagiri' })).not.toBeInTheDocument();
     expect(screen.getByText('GS')).toBeInTheDocument();
-  });
-
-  it('opens and closes the Apple-style portrait viewer from About', () => {
-    vi.useFakeTimers();
-    renderAt(['/about']);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-
-    const trigger = screen.getByRole('button', { name: /View portrait of Ganesh Seshagiri/i });
-    fireEvent.click(trigger);
-    expect(screen.getByRole('dialog', { name: /Ganesh Seshagiri portrait viewer/i })).toBeInTheDocument();
-
-    const closeBtn = screen.getByRole('button', { name: 'Close portrait viewer' });
-    fireEvent.click(closeBtn);
-    act(() => {
-      vi.advanceTimersByTime(320);
-    });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    vi.useRealTimers();
   });
 });

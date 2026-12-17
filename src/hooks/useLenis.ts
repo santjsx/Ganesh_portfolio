@@ -9,7 +9,7 @@ function isCoarsePointer(): boolean {
 
 /**
  * Manages a single Lenis smooth-scroll instance on fine-pointer desktop viewports
- * when reduced motion is not requested, and exposes a shared scrollToTop helper.
+ * when reduced motion is not requested, and exposes shared scroll helpers.
  */
 export function useLenis() {
   const reducedMotion = useReducedMotion();
@@ -30,8 +30,8 @@ export function useLenis() {
 
     try {
       lenis = new Lenis({
-        lerp: 0.115,
-        wheelMultiplier: 1,
+        lerp: 0.085,
+        wheelMultiplier: 0.95,
         smoothWheel: true,
       });
     } catch {
@@ -88,25 +88,43 @@ export function useLenis() {
     if (lenis) {
       lenis.resize();
       lenis.scrollTo(top, { immediate: true, force: true });
-    } else {
-      window.scrollTo({ top, behavior: 'instant' });
+    } else if (typeof window.scrollTo === 'function') {
+      try {
+        window.scrollTo({ top, behavior: 'instant' });
+      } catch {
+        window.scrollTo(0, top);
+      }
     }
   }, []);
 
-  const scrollToTop = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: reducedMotion });
-      return;
-    }
-    if (typeof window.scrollTo === 'function') {
-      try {
-        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-      } catch {
-        window.scrollTo(0, 0);
+  const scrollToTarget = useCallback(
+    (target: string | number) => {
+      if (typeof window === 'undefined') return;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, { immediate: reducedMotion, offset: -24 });
+        return;
       }
-    }
-  }, [reducedMotion]);
+      if (typeof target === 'number') {
+        if (typeof window.scrollTo === 'function') {
+          try {
+            window.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' });
+          } catch {
+            window.scrollTo(0, target);
+          }
+        }
+        return;
+      }
+      const el = document.querySelector(target);
+      if (el instanceof HTMLElement && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    },
+    [reducedMotion],
+  );
 
-  return { scrollToTop, restoreScroll };
+  const scrollToTop = useCallback(() => {
+    scrollToTarget(0);
+  }, [scrollToTarget]);
+
+  return { scrollToTop, scrollToTarget, restoreScroll };
 }

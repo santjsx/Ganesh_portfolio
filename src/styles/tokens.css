@@ -1,35 +1,27 @@
 :root {
-  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-monogram: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  /* Fullscreen Bezel & Card Geometry */
-  --portfolio-width: 100%;
-  --page-gutter: clamp(10px, 1.25vw, 18px);
-  --section-gap: clamp(10px, 1.2vw, 16px);
-  --card-radius: clamp(22px, 2.2vw, 32px);
-  --surface-padding: clamp(26px, 4.2vw, 64px);
-  --surface-radius: 26px;
-  --row-radius: 14px;
-  --control-radius: 9999px;
+  /* Strict 3-size body scale + exempt h1 */
+  --text-h1: clamp(1.3125rem, 2.2vw, 1.5rem);
+  --text-lg: 1rem;
+  --text-base: 0.9375rem;
+  --text-sm: 0.8125rem;
 
-  /* Smooth Motion Curves */
-  --duration-press: 120ms;
-  --duration-hover: 220ms;
-  --duration-state: 280ms;
-  --duration-route: 300ms;
-  --duration-material: 320ms;
+  /* Spatial proportions */
+  --rail-width: 176px;
+  --sheet-width: 616px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --col-label: 132px;
 
-  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.22, 1.08, 0.36, 1);
-}
+  /* Radii */
+  --radius-tile: 12px;
+  --radius-pill: 9999px;
 
-@media (max-width: 640px) {
-  :root {
-    --page-gutter: 10px;
-    --section-gap: 10px;
-    --card-radius: 24px;
-    --surface-radius: 22px;
-  }
+  /* Emil-calibrated motion curves & timings (under 300ms for UI) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 130ms;
+  --dur-fast: 170ms;
+  --dur-ui: 230ms;
 }

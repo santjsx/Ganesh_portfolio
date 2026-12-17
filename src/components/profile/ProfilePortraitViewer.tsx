@@ -324,7 +324,7 @@ export function ProfilePortraitViewer({
         aria-hidden="true"
         onClick={requestClose}
         style={{ opacity: 0, willChange: 'opacity', transform: 'translateZ(0)' }}
-        className="fixed inset-0 bg-[#E5E4E2]/84 dark:bg-[#0A0A0A]/88 backdrop-blur-sm"
+        className="fixed inset-0 bg-[#FCFCFB]/88 dark:bg-[#000000]/88 backdrop-blur-sm"
       />
 
       {/* Top-right native circular close button */}
@@ -361,11 +361,11 @@ export function ProfilePortraitViewer({
         <img
           src={portraitFull}
           alt={`Portrait of ${PROFILE.name}`}
-          width={480}
-          height={600}
+          width={1448}
+          height={1086}
           decoding="sync"
           draggable={false}
-          className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
       </div>
     </div>,
