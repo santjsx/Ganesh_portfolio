@@ -1,3 +1,4 @@
+import { AsciiBackdrop } from '@/components/AsciiBackdrop';
 import {
   type CSSProperties,
   useEffect,
@@ -252,6 +253,7 @@ export function PortfolioPage({ content = initialContent }: { content?: Portfoli
 
   return (
     <div className="page-shell">
+      <AsciiBackdrop />
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>

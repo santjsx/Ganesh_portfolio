@@ -1,11 +1,67 @@
 /* Open-Canvas Editorial Portfolio Stylesheet */
 
 .page-shell {
+  isolation: isolate;
   width: 100%;
   min-height: 100dvh;
   padding-inline: max(var(--gutter), env(safe-area-inset-left))
     max(var(--gutter), env(safe-area-inset-right));
   padding-bottom: max(64px, env(safe-area-inset-bottom));
+}
+
+.ascii-backdrop {
+  --wave-opacity: 0.36;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100lvh;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .ascii-backdrop {
+  --wave-opacity: 0.46;
+}
+
+.ascii-backdrop canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--wave-opacity);
+}
+
+.ascii-backdrop canvas + canvas {
+  opacity: calc(var(--wave-opacity) * 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ascii-backdrop canvas {
+    animation: ascii-drift 14s ease-in-out -4s infinite alternate;
+  }
+
+  .ascii-backdrop canvas + canvas {
+    animation-duration: 19s;
+    animation-delay: -10s;
+    animation-direction: alternate-reverse;
+  }
+}
+
+@keyframes ascii-drift {
+  from {
+    transform: translateY(-12%);
+    opacity: var(--wave-opacity);
+  }
+  to {
+    transform: translateY(12%);
+    opacity: calc(var(--wave-opacity) * 0.34);
+  }
+}
+
+@media print, (forced-colors: active) {
+  .ascii-backdrop { display: none; }
 }
 
 @media (max-width: 859px) {
