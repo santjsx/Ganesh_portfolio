@@ -1,0 +1,150 @@
+.pass-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-inline-start: 2px;
+  color: var(--accent);
+  cursor: pointer;
+  font: 500 0.8125rem/1 var(--font-mono);
+  gap: 4px;
+  border-radius: 5px;
+}
+
+.pass-trigger::before {
+  content: '';
+  position: absolute;
+  inset: -15px -6px;
+}
+
+.pass-trigger span {
+  font-size: 1.12em;
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pass-trigger { transition: color 160ms ease; }
+  .pass-trigger span { transition: transform 180ms var(--ease-out); }
+  .pass-trigger:focus-visible { color: var(--ink); }
+  .pass-trigger:focus-visible span:first-child { transform: translateX(-2px); }
+  .pass-trigger:focus-visible span:last-child { transform: translateX(2px); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pass-trigger:hover { color: var(--ink); }
+  .pass-trigger:hover span:first-child { transform: translateX(-2px); }
+  .pass-trigger:hover span:last-child { transform: translateX(2px); }
+}
+
+html:has(.pass-dialog[open]) { overflow: hidden; }
+body:has(.pass-dialog[open]) .ascii-backdrop canvas { animation-play-state: paused; }
+
+.pass-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.pass-dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.pass-dialog::backdrop {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.pass-dialog .lanyard {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  max-width: 1100px;
+  background: radial-gradient(ellipse 38% 42% at 50% 54%, #7776cb20, transparent);
+}
+
+.pass-close {
+  position: absolute;
+  z-index: 1;
+  cursor: pointer;
+  border-radius: 32px;
+  color: var(--ink-secondary);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  padding: 11px;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+}
+
+.pass-hints {
+  position: absolute;
+  bottom: max(4%, env(safe-area-inset-bottom));
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--ink-secondary);
+  font: 400 13px/1.4 var(--font-sans);
+}
+
+@media (max-height: 430px) {
+  .pass-hints { bottom: env(safe-area-inset-bottom, 0px); }
+  .pass-dialog .lanyard { height: min(100%, calc(100dvh - env(safe-area-inset-bottom))); }
+}
+
+.pass-hints :is(span, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pass-hints button {
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.pass-hints svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.6;
+}
+
+.pass-close:hover, .pass-hints button:hover { color: var(--accent); }
+
+.pass-still {
+  position: relative;
+  width: min(72vw, 39dvh);
+  cursor: pointer;
+  border-radius: 5%;
+  box-shadow: 0 16px 40px #12132826;
+}
+
+.pass-still canvas:first-child {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 16%;
+  height: 26dvh;
+  transform: translateX(-50%);
+}
+.pass-still canvas:last-child { width: 100%; border-radius: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pass-dialog::backdrop { animation: pass-in 260ms ease-out; }
+  @keyframes pass-in { from { opacity: 0; } }
+}

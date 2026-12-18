@@ -20,6 +20,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { TechLogoImg } from '@/components/icons/BrandIcons';
+import { PassTrigger } from '@/components/profile/PassTrigger';
 import { PortraitGreeting, type PortraitTopic } from '@/components/profile/PortraitGreeting';
 import { Signature } from '@/components/Signature';
 import { Interests } from '@/components/Interests';
@@ -310,8 +311,8 @@ export function PortfolioPage({ content = initialContent }: { content?: Portfoli
                   {PROFILE.name}
                 </h1>
                 <p className="profile-role">
-                  {PROFILE.role}
-                  <span aria-hidden="true">{'\u00a0{}'}</span>
+                  <span>{PROFILE.role}</span>
+                  {' '}<PassTrigger profile={PROFILE} />
                 </p>
               </div>
 

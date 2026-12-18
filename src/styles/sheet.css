@@ -179,6 +179,70 @@
   }
 }
 
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-elevated);
+  color: var(--ink-secondary);
+  box-shadow: 0 3px 12px #00000012;
+  font: 500 12px/1.35 var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(var(--tip-x, -50%), 2px);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
+}
+
+.rail-theme [data-tip]::after {
+  top: calc(100% + 9px);
+  bottom: auto;
+}
+
+.mobile-theme [data-tip]:last-child::after {
+  --tip-x: -100%;
+  left: 100%;
+}
+
+.profile-role [data-tip]::after {
+  --tip-x: 0%;
+  left: calc(100% + 12px);
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+}
+
+@media (max-width: 365px) {
+  .profile-role [data-tip]::after {
+    --tip-x: -50%;
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + 42px);
+    translate: none;
+  }
+}
+
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(var(--tip-x, -50%), 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-tip]:hover:not(:active)::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(var(--tip-x, -50%), 0);
+    transition-delay: 320ms;
+  }
+}
+
 .rail-theme {
   padding-left: 14px;
 }
@@ -651,17 +715,20 @@
   margin: 2px 0 0;
   font-size: var(--text-base);
   font-weight: 500;
+  line-height: 1.45;
+}
+
+/* Clip the gradient to the role alone so moving braces never leave a second imprint. */
+.profile-role > span {
   background: var(--text-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  display: inline-block;
-  line-height: 1.45;
 }
 
 @supports not (background-clip: text) {
   .profile-section:has([data-acknowledged="true"]) .profile-name,
-  .profile-role {
+  .profile-role > span {
     color: var(--accent);
   }
 }
@@ -1527,6 +1594,7 @@
   .feedback-note:not(:empty) {
     animation: none;
   }
+  [data-tip]::after,
   .rail-marker,
   .rail-link,
   .rail-progress-fill,

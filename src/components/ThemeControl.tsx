@@ -123,7 +123,7 @@ export function ThemeSwitcher() {
             role="radio"
             aria-checked={checked}
             aria-label={accessibleName}
-            title={accessibleName}
+            data-tip={label}
             onClick={(e) =>
               transitionTheme(optionMode, resolved, reducedMotion, setMode, e.currentTarget)
             }
