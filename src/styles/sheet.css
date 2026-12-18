@@ -1563,6 +1563,11 @@
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Save the page entrance for the handoff instead of running it under the loader. */
+  #signature-intro[data-playing=""] ~ #root .sheet-stagger > * {
+    animation-play-state: paused;
+  }
+
   .sheet-stagger > * {
     opacity: 0;
     transform: translate3d(0, 6px, 0);

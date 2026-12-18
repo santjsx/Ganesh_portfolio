@@ -7,7 +7,7 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('gs-portfolio-theme');
+          var saved = localStorage.getItem('gs-portfolio-theme') ?? localStorage.getItem('gs-norden-theme');
           var mode = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
           var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           var resolved = mode === 'system' ? (sysDark ? 'dark' : 'light') : mode;
@@ -41,8 +41,124 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/gannu.png?v=2" />
     <link rel="preload" href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      #signature-intro {
+        --pen-start: #2d3270;
+        --pen-center: #4a52e8;
+        --pen-end: #9055d6;
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 150;
+        place-items: center;
+        background: var(--bg, #fcfcfb);
+        color: var(--ink, #141413);
+      }
+      [data-theme="dark"] #signature-intro {
+        --pen-start: #f0daff;
+        --pen-center: #a9aeff;
+        --pen-end: #7883ff;
+        background: var(--bg, #000);
+        color: var(--ink, #f2f2ef);
+      }
+      #signature-intro svg { width: min(81vw, 440px, 140vh); height: auto; }
+      @media screen and (prefers-reduced-motion: no-preference) {
+        #signature-intro[data-playing] { display: grid; }
+        #signature-intro path {
+          /* Keep the next round cap beyond the path, even at the initial offset. */
+          stroke-dasharray: 1 2;
+          visibility: hidden;
+          animation: var(--stroke, dot-i) var(--duration) var(--delay) linear forwards;
+        }
+        /* Normalized distances at the loops of G, h, S and g. */
+        @keyframes write-ganesh {
+          0% { visibility: visible; stroke-dashoffset: 1; animation-timing-function: ease-in; }
+          12% { stroke-dashoffset: .902; }
+          22% { stroke-dashoffset: .815; }
+          34% { stroke-dashoffset: .726; }
+          42% { stroke-dashoffset: .633; }
+          57% { stroke-dashoffset: .463; }
+          74% { stroke-dashoffset: .255; }
+          83% { stroke-dashoffset: .17; }
+          90% { stroke-dashoffset: .094; animation-timing-function: ease-out; }
+          100% { visibility: visible; stroke-dashoffset: 0; }
+        }
+        @keyframes write-seshagiri {
+          0% { visibility: visible; stroke-dashoffset: 1; animation-timing-function: ease-in; }
+          9% { stroke-dashoffset: .931; }
+          16% { stroke-dashoffset: .876; }
+          22% { stroke-dashoffset: .834; }
+          33% { stroke-dashoffset: .689; }
+          40% { stroke-dashoffset: .623; }
+          45% { stroke-dashoffset: .563; }
+          68% { stroke-dashoffset: .307; }
+          76% { stroke-dashoffset: .244; }
+          81% { stroke-dashoffset: .176; }
+          92% { stroke-dashoffset: .072; animation-timing-function: ease-out; }
+          100% { visibility: visible; stroke-dashoffset: 0; }
+        }
+        @keyframes dot-i {
+          from { visibility: visible; stroke-dashoffset: 1; }
+          to { visibility: visible; stroke-dashoffset: 0; }
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="signature-intro" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 134" fill="none"
+        stroke="url(#intro-ink) currentColor" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="intro-ink" gradientUnits="userSpaceOnUse" x1="6" y1="18" x2="475" y2="94">
+            <stop stop-color="var(--pen-start)" />
+            <stop offset=".5" stop-color="var(--pen-center)" />
+            <stop offset="1" stop-color="var(--pen-end)" />
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-4 248 67)">
+          <!-- Ganesh -->
+          <path pathLength="1" style="--stroke: write-ganesh; --duration: 920ms; --delay: 0ms"
+            d="M54 34 C83 0 34 8 13 48 C-3 81 30 78 54 44
+               C43 72 22 112 9 100 C-1 89 36 64 68 52
+               C78 48 81 55 77 55 C67 44 49 69 58 71
+               C65 73 76 57 80 51 C68 78 79 75 93 53
+               Q98 46 87 71 C98 54 113 42 106 58
+               C94 84 128 60 126 52 C124 46 109 58 115 68
+               C120 78 138 59 143 49 C133 54 157 68 135 72
+               Q128 72 135 68 C155 61 190 8 177 14
+               C167 18 150 62 147 72 C161 52 175 44 166 62
+               C156 82 181 65 193 56" />
+        </g>
+        <g transform="rotate(-4 248 67) translate(12 0)">
+          <!-- Seshagiri -->
+          <path pathLength="1" style="--stroke: write-seshagiri; --duration: 1170ms; --delay: 990ms"
+            d="M246 33 C280 0 222 14 207 35 C192 57 260 51 228 73
+               C209 86 181 76 207 68 C222 63 258 64 258 52
+               C257 45 240 58 246 68 C252 79 271 57 275 49
+               C265 55 290 68 267 72 Q260 72 267 68
+               C287 61 321 8 309 14 C298 18 282 62 279 72
+               C293 52 307 43 298 62 C288 83 310 63 320 54
+               C326 48 332 52 329 55 C320 44 301 70 311 71
+               C318 72 328 57 332 51 C320 78 331 75 346 55
+               C354 46 361 52 358 55 C348 45 329 71 340 71
+               C347 71 356 58 361 51 C354 74 333 114 322 102
+               C314 92 354 73 376 52 C361 81 380 73 392 51
+               C398 40 383 58 398 54 Q405 51 403 56
+               C395 79 412 69 421 51 C405 84 441 67 476 49" />
+          <path pathLength="1" style="--duration: 65ms; --delay: 2210ms"
+            stroke-width="4" d="M381 38 l-1.5 2" />
+          <path pathLength="1" style="--duration: 65ms; --delay: 2310ms"
+            stroke-width="4" d="M426 38 l-1.5 2" />
+        </g>
+      </svg>
+    </div>
+    <script>
+      // Start before React downloads. Section links and the admin studio open directly.
+      if (location.pathname === '/' && !location.hash &&
+          matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.getElementById('signature-intro').setAttribute('data-playing', '');
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
