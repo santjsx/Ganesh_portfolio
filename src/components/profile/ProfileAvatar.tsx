@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import portraitFull from '@/assets/images/ganesh-portrait.webp';
 import { PROFILE } from '@/data/profile';
 
 export function ProfileAvatar({
@@ -22,7 +21,7 @@ export function ProfileAvatar({
       ) : (
         <img
           ref={imgRef}
-          src={profile.photo || portraitFull}
+          src={profile.photo || '/ganesh-seshagiri.webp'}
           alt={`Portrait of ${profile.name}`}
           width={1448}
           height={1086}

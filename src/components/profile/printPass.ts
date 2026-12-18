@@ -1,4 +1,3 @@
-import portrait from '@/assets/images/ganesh-portrait.webp';
 import monogram from '../../../docs/logos/iterations/iteration-1.svg?url';
 import type { Portfolio } from '@/data/schema';
 
@@ -18,7 +17,7 @@ async function load(src: string) {
 
 export async function printPass(profile: Portfolio['profile']) {
   const [photo, logo] = await Promise.all([
-    load(profile.photo || portrait).catch(() => load(portrait)),
+    load(profile.photo || '/ganesh-seshagiri.webp').catch(() => load('/ganesh-seshagiri.webp')),
     load(monogram),
     document.fonts.load('600 62px Inter'),
     document.fonts.load('500 40px "JetBrains Mono"'),

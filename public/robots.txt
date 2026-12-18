@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://sganesh.pages.dev/sitemap.xml

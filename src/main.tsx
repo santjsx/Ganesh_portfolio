@@ -67,18 +67,26 @@ function IntroHandoff() {
   return null;
 }
 
+async function loadPortfolio() {
+  const snapshot = document.getElementById('portfolio-content');
+  if (snapshot?.textContent) {
+    snapshot.remove();
+    return JSON.parse(snapshot.textContent);
+  }
+  // The standalone Vite server serves the static shell without Pages Functions.
+  return fetch('/api/content', { signal: AbortSignal.timeout(5000) })
+    .then((response) => {
+      if (!response.ok) throw new Error('Unavailable');
+      return response.headers.get('content-type')?.includes('application/json')
+        ? response.json()
+        : null;
+    })
+    .catch(() => undefined);
+}
+
 async function start() {
   const admin = location.pathname.replace(/\/$/, '') === '/admin';
-  const content = admin
-    ? null
-    : await fetch('/api/content', { signal: AbortSignal.timeout(5000) })
-        .then(async (response) => {
-          if (!response.ok) throw new Error('Unavailable');
-          return response.headers.get('content-type')?.includes('application/json')
-            ? response.json()
-            : null;
-        })
-        .catch(() => undefined);
+  const content = admin ? null : await loadPortfolio();
   if (!admin && content === undefined) {
     dismissIntro();
     document.getElementById('root')!.textContent =
