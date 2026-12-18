@@ -393,7 +393,7 @@ export function PortfolioPage({ content = initialContent }: { content?: Portfoli
                                 className="project-title-btn"
                               >
                                 <span>{project.title}</span>
-                                {expandable && <Plus size={14} aria-hidden="true" />}
+                                {expandable && <Plus size={17} strokeWidth={2.4} aria-hidden="true" />}
                               </button>
                             </div>
 
@@ -406,7 +406,7 @@ export function PortfolioPage({ content = initialContent }: { content?: Portfoli
                                   className="project-ext-link"
                                 >
                                   <span>Live Demo</span>
-                                  <ArrowUpRight size={13} aria-hidden="true" />
+                                  <ArrowUpRight size={15} strokeWidth={2.25} aria-hidden="true" />
                                 </a>
                               )}
                               {project.repoUrl && (
@@ -417,7 +417,7 @@ export function PortfolioPage({ content = initialContent }: { content?: Portfoli
                                   className="project-ext-link"
                                 >
                                   <span>GitHub</span>
-                                  <ArrowUpRight size={13} aria-hidden="true" />
+                                  <ArrowUpRight size={15} strokeWidth={2.25} aria-hidden="true" />
                                 </a>
                               )}
                             </div>
