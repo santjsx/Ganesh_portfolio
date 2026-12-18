@@ -4,8 +4,27 @@ import { renderHome } from '../../functions';
 import { onRequest } from '../../functions/googleced0b9df019a474c.html';
 import { initialContent } from '@/data/content';
 import { published } from '@/data/schema';
+import { onRequest as getLlms, renderLlms } from '../../functions/llms.txt';
 
 const template = readFileSync('index.html', 'utf8');
+
+it('advertises the canonical homepage through robots.txt and the sitemap', () => {
+  const robots = readFileSync('public/robots.txt', 'utf8');
+  expect(robots).toContain('Sitemap: https://sganesh.pages.dev/sitemap.xml');
+  const xml = new DOMParser().parseFromString(readFileSync('public/sitemap.xml', 'utf8'), 'application/xml');
+  expect([...xml.querySelectorAll('loc')].map(loc => loc.textContent)).toEqual(['https://sganesh.pages.dev/']);
+});
+
+it('returns a plain-text public profile for AI tools without duplicating the email', async () => {
+  const response = await getLlms({ request: new Request('https://sganesh.pages.dev/llms.txt'), env: {} });
+  expect(response.headers.get('content-type')).toContain('text/plain');
+  const text = await response.text();
+  expect(text).toMatch(/^# Ganesh Seshagiri/);
+  expect(text).toContain(initialContent.projects[0].repoUrl);
+  expect(text).not.toContain('@gmail.com');
+  const hidden = renderLlms(published({ ...initialContent, hidden: ['projects', 'contact', 'about'] }));
+  expect(hidden).not.toMatch(/Fullstack Ledger|github\.com|linkedin\.com/i);
+});
 
 it('serves the uploaded verification file without a redirect', async () => {
   const response = onRequest();

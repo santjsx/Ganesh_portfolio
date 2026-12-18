@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/editor
+Disallow: /api/session
 
 Sitemap: https://sganesh.pages.dev/sitemap.xml
