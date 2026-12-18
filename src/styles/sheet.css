@@ -1019,6 +1019,7 @@
 
 .project-entry {
   --project-copy: color-mix(in srgb, var(--ink) 85%, var(--bg));
+  --project-motion: 290ms cubic-bezier(.25, .1, .25, 1);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1079,7 +1080,7 @@
 .project-title-btn svg {
   flex: none;
   color: var(--accent);
-  transition: transform 220ms var(--ease-out);
+  transition: transform var(--project-motion);
 }
 
 .project-title-btn[aria-expanded="true"] span {
@@ -1230,7 +1231,9 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: opacity 190ms var(--ease-out);
+  transition:
+    grid-template-rows var(--project-motion),
+    opacity 180ms ease-out;
 }
 
 .disclosure-panel[data-open="true"] {
