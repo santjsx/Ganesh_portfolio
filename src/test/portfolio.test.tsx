@@ -24,6 +24,21 @@ function renderAt(initialEntries: string[], strict = false) {
 }
 
 describe('Single-page portfolio', () => {
+  it('scrolls to a directly linked section once the portfolio mounts', () => {
+    const originalUrl = window.location.href;
+    const originalScroll = HTMLElement.prototype.scrollIntoView;
+    const scroll = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+      window.history.replaceState(null, '', '/#projects');
+      renderAt(['/#projects']);
+      expect(scroll.mock.contexts).toContain(screen.getByRole('region', { name: 'Projects' }));
+    } finally {
+      window.history.replaceState(null, '', originalUrl);
+      HTMLElement.prototype.scrollIntoView = originalScroll;
+    }
+  });
+
   it('varies greetings with local time and keeps rapid taps from queuing replies', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 5, 5, 9));

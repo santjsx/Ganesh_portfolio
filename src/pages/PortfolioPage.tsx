@@ -101,6 +101,14 @@ export function PortfolioPage({ content = initialContent }: { content?: Portfoli
 
   const activeLabel = SECTIONS.find((section) => section.id === activeSection)?.label ?? 'Profile';
 
+  // Direct links can arrive before the content request has mounted the sections.
+  useLayoutEffect(() => {
+    const target = window.location.hash.slice(1);
+    if (SECTIONS.some(({ id }) => id === target)) {
+      document.getElementById(target)?.scrollIntoView?.({ block: 'start' });
+    }
+  }, [SECTIONS]);
+
   useEffect(() => {
     return () => {
       if (navLockTimerRef.current !== null) {
@@ -112,7 +120,11 @@ export function PortfolioPage({ content = initialContent }: { content?: Portfoli
   useEffect(() => {
     if (!mobileNavOpen) return undefined;
     const panel = document.getElementById('mobile-nav-panel');
-    panel?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
+    const active = panel?.querySelector<HTMLElement>('[aria-current]');
+    active?.focus({ preventScroll: true });
+    if (panel && active && panel.scrollHeight > panel.clientHeight) {
+      panel.scrollTop = active.offsetTop - (panel.clientHeight - active.offsetHeight) / 2;
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileNavOpen(false);
@@ -627,6 +639,7 @@ export function PortfolioPage({ content = initialContent }: { content?: Portfoli
           >
             <nav
               id="mobile-nav-panel"
+              data-lenis-prevent
               aria-label="Primary"
               inert={!mobileNavOpen}
               aria-hidden={!mobileNavOpen}
