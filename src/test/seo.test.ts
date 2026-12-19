@@ -12,7 +12,9 @@ it('advertises the canonical homepage through robots.txt and the sitemap', () =>
   const robots = readFileSync('public/robots.txt', 'utf8');
   expect(robots).toContain('Sitemap: https://sganesh.pages.dev/sitemap.xml');
   const xml = new DOMParser().parseFromString(readFileSync('public/sitemap.xml', 'utf8'), 'application/xml');
-  expect([...xml.querySelectorAll('loc')].map(loc => loc.textContent)).toEqual(['https://sganesh.pages.dev/']);
+  const urls = [...xml.querySelectorAll('loc')].map(loc => loc.textContent);
+  expect(urls).toEqual(['https://sganesh.pages.dev/']);
+  expect(readFileSync('public/sitemap.txt', 'utf8').trim().split(/\r?\n/)).toEqual(urls);
 });
 
 it('returns a plain-text public profile for AI tools without duplicating the email', async () => {
