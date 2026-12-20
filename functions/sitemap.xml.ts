@@ -1,1 +1,1 @@
-export { onRequest } from './llms.txt';
+export { retiredFeed as onRequest } from '../src/server/retiredFeed';
