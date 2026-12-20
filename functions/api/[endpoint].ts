@@ -13,6 +13,7 @@ const json = (body: unknown, status = 200, cookie?: string) =>
   Response.json(body, {
     status,
     headers: {
+      'X-Robots-Tag': 'noindex, nofollow, nosnippet',
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",

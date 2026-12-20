@@ -68,11 +68,6 @@ function IntroHandoff() {
 }
 
 async function loadPortfolio() {
-  const snapshot = document.getElementById('portfolio-content');
-  if (snapshot?.textContent) {
-    snapshot.remove();
-    return JSON.parse(snapshot.textContent);
-  }
   // The standalone Vite server serves the static shell without Pages Functions.
   return fetch('/api/content', { signal: AbortSignal.timeout(5000) })
     .then((response) => {
